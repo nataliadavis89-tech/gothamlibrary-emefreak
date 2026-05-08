@@ -1,0 +1,1093 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Gotham Library</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+:root{
+  --bg:#0a0a0a;--surface:#141414;--surface2:#1c1c1c;--surface3:#242424;
+  --gold:#F5A623;--gold2:#E8951A;--gold-dim:#8a5c10;--gold-glow:rgba(245,166,35,0.15);
+  --text:#e8e8e8;--text2:#999;--text3:#555;
+  --green:#2ecc71;--blue:#3498db;--red:#e74c3c;--purple:#9b59b6;
+  --border:rgba(255,255,255,0.06);--border2:rgba(245,166,35,0.2);
+  --status-done:#1a3a2a;--status-done-text:#2ecc71;
+  --status-reading:#1a2a3a;--status-reading-text:#3498db;
+  --status-pending:#2a2010;--status-pending-text:#F5A623;
+  --status-wish:#2a1a2a;--status-wish-text:#9b59b6;
+  --status-abandon:#2a1a1a;--status-abandon-text:#e74c3c;
+  --nav-h:70px;--safe-bottom:env(safe-area-inset-bottom,0px);
+}
+html,body{height:100%;overflow:hidden;background:var(--bg);color:var(--text);font-family:'Inter',sans-serif}
+body{display:flex;flex-direction:column;max-width:430px;margin:0 auto;position:relative;height:100%}
+#app{flex:1;overflow:hidden;position:relative;height:100%}
+.screen{position:absolute;inset:0;overflow-y:auto;overflow-x:hidden;display:none;padding-bottom:calc(var(--nav-h) + var(--safe-bottom) + 10px)}
+.screen.active{display:block}
+.screen::-webkit-scrollbar{display:none}
+.topbar{position:sticky;top:0;z-index:100;background:var(--bg);padding:14px 16px 10px;border-bottom:1px solid var(--border)}
+.topbar-inner{display:flex;align-items:center;justify-content:space-between}
+.logo{display:flex;align-items:center;gap:8px}
+.logo-icon{width:32px;height:32px;background:var(--gold);border-radius:6px;display:flex;align-items:center;justify-content:center}
+.logo-icon svg{width:18px;height:18px;fill:var(--bg)}
+.logo-text{display:flex;flex-direction:column;line-height:1}
+.logo-title{font-family:'Bebas Neue',sans-serif;font-size:20px;letter-spacing:2px;color:var(--gold)}
+.logo-sub{font-size:9px;letter-spacing:3px;color:var(--text3);text-transform:uppercase}
+.topbar-actions{display:flex;gap:8px}
+.icon-btn{width:36px;height:36px;border:1px solid var(--border);background:var(--surface);border-radius:8px;display:flex;align-items:center;justify-content:center;cursor:pointer;color:var(--text2)}
+.icon-btn:active{background:var(--surface2)}
+.icon-btn svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:1.5}
+#nav{height:calc(var(--nav-h) + var(--safe-bottom));background:var(--surface);border-top:1px solid var(--border);display:flex;align-items:flex-start;padding-top:8px;position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:430px;z-index:200}
+.nav-item{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;cursor:pointer;padding:4px 0;position:relative;color:var(--text3)}
+.nav-item.active{color:var(--gold)}
+.nav-item svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.5}
+.nav-item span{font-size:10px;letter-spacing:0.5px;font-weight:500}
+.nav-add{flex:0 0 64px;display:flex;align-items:center;justify-content:center;margin-top:-20px}
+.nav-add-btn{width:56px;height:56px;background:var(--gold);border-radius:50%;display:flex;align-items:center;justify-content:center;cursor:pointer}
+.nav-add-btn:active{transform:scale(0.95)}
+.nav-add-btn svg{width:24px;height:24px;stroke:var(--bg);fill:none;stroke-width:2.5}
+.nav-underline{position:absolute;bottom:0;left:50%;transform:translateX(-50%);width:20px;height:2px;background:var(--gold);border-radius:1px;display:none}
+.nav-item.active .nav-underline{display:block}
+.home-hero{padding:20px 16px 0;margin-bottom:4px}
+.home-greeting{font-size:13px;color:var(--text3);letter-spacing:1px;text-transform:uppercase;margin-bottom:4px}
+.home-title{font-family:'Bebas Neue',sans-serif;font-size:28px;letter-spacing:2px;color:var(--text);line-height:1.1}
+.home-title span{color:var(--gold)}
+.stats-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;padding:16px 16px 0}
+.stat-card{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:14px;position:relative;overflow:hidden}
+.stat-card::before{content:'';position:absolute;top:0;right:0;width:3px;height:100%;background:var(--accent,var(--gold))}
+.stat-label{font-size:11px;color:var(--text3);letter-spacing:1px;text-transform:uppercase;margin-bottom:6px}
+.stat-num{font-family:'Bebas Neue',sans-serif;font-size:36px;color:var(--text);line-height:1}
+.stat-sub{font-size:11px;color:var(--text2);margin-top:2px}
+.section-header{display:flex;align-items:center;justify-content:space-between;padding:20px 16px 10px}
+.section-title{font-family:'Bebas Neue',sans-serif;font-size:16px;letter-spacing:2px;color:var(--text2);text-transform:uppercase}
+.section-link{font-size:12px;color:var(--gold);cursor:pointer}
+.reading-card{margin:0 16px 8px;background:var(--surface);border:1px solid var(--border2);border-radius:14px;padding:14px;display:flex;gap:12px;cursor:pointer}
+.reading-card:active{background:var(--surface2)}
+.cover-placeholder{width:52px;height:74px;border-radius:6px;background:var(--surface3);display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.cover-placeholder svg{width:20px;height:20px;stroke:var(--text3);fill:none;stroke-width:1.5}
+.reading-info{flex:1;min-width:0}
+.reading-status{font-size:10px;letter-spacing:1px;color:var(--gold);text-transform:uppercase;margin-bottom:4px}
+.reading-title{font-size:15px;font-weight:600;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-bottom:2px}
+.reading-author{font-size:12px;color:var(--text2);margin-bottom:8px}
+.progress-bar{height:3px;background:var(--surface3);border-radius:2px;overflow:hidden}
+.progress-fill{height:100%;background:var(--gold);border-radius:2px}
+.progress-text{font-size:11px;color:var(--text3);margin-top:4px}
+.points-banner{margin:8px 16px 0;background:var(--surface);border:1px solid var(--border2);border-radius:12px;padding:14px 16px;display:flex;align-items:center;gap:12px}
+.points-icon{width:40px;height:40px;background:var(--gold-glow);border:1px solid var(--border2);border-radius:10px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.points-icon svg{width:20px;height:20px;fill:var(--gold)}
+.points-label{font-size:11px;color:var(--text3);letter-spacing:1px;text-transform:uppercase}
+.points-amount{font-family:'Bebas Neue',sans-serif;font-size:24px;color:var(--gold);line-height:1}
+.points-hint{font-size:10px;color:var(--text3)}
+.recent-list{padding:0 16px}
+.search-bar{margin:12px 16px;background:var(--surface);border:1px solid var(--border);border-radius:10px;display:flex;align-items:center;gap:8px;padding:0 12px}
+.search-bar svg{width:16px;height:16px;stroke:var(--text3);flex-shrink:0;fill:none;stroke-width:1.5}
+.search-bar input{flex:1;background:none;border:none;outline:none;color:var(--text);font-size:14px;padding:10px 0;font-family:'Inter',sans-serif}
+.search-bar input::placeholder{color:var(--text3)}
+.filter-row{display:flex;gap:6px;padding:0 16px 12px;overflow-x:auto;scrollbar-width:none}
+.filter-row::-webkit-scrollbar{display:none}
+.filter-chip{flex-shrink:0;padding:6px 12px;border-radius:20px;font-size:12px;font-weight:500;cursor:pointer;border:1px solid var(--border);background:var(--surface);color:var(--text2);white-space:nowrap}
+.filter-chip.active{background:var(--gold);border-color:var(--gold);color:var(--bg)}
+.book-list{padding:0 16px}
+.book-item{display:flex;gap:12px;padding:12px 0;border-bottom:1px solid var(--border);cursor:pointer}
+.book-item:active{opacity:0.7}
+.book-item:last-child{border-bottom:none}
+.book-thumb{width:50px;height:70px;border-radius:6px;background:var(--surface3);flex-shrink:0;overflow:hidden;display:flex;align-items:center;justify-content:center}
+.book-thumb img{width:50px;height:70px;object-fit:cover}
+.book-thumb svg{width:18px;height:18px;stroke:var(--text3);fill:none;stroke-width:1.5}
+.book-meta{flex:1;min-width:0;padding-top:2px}
+.book-title{font-size:14px;font-weight:600;color:var(--text);margin-bottom:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.book-author{font-size:12px;color:var(--text2);margin-bottom:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.book-badges{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.badge{display:inline-flex;align-items:center;gap:4px;padding:3px 8px;border-radius:20px;font-size:10px;font-weight:600;letter-spacing:0.5px;text-transform:uppercase}
+.badge svg{width:10px;height:10px;stroke:currentColor;fill:none;stroke-width:2}
+.badge-done{background:var(--status-done);color:var(--status-done-text)}
+.badge-reading{background:var(--status-reading);color:var(--status-reading-text)}
+.badge-pending{background:var(--status-pending);color:var(--status-pending-text)}
+.badge-wish{background:var(--status-wish);color:var(--status-wish-text)}
+.badge-abandon{background:var(--status-abandon);color:var(--status-abandon-text)}
+.stars-mini{display:flex;gap:1px;align-items:center}
+.star-mini{width:10px;height:10px;fill:var(--gold)}
+.star-mini.empty{fill:var(--surface3)}
+.progress-mini{display:flex;align-items:center;gap:6px}
+.progress-mini-bar{width:50px;height:3px;background:var(--surface3);border-radius:2px;overflow:hidden}
+.progress-mini-fill{height:100%;background:var(--blue);border-radius:2px}
+.progress-mini span{font-size:10px;color:var(--text2)}
+.detail-screen{position:absolute;inset:0;background:var(--bg);z-index:300;overflow-y:auto;display:none;-webkit-overflow-scrolling:touch}
+.detail-screen.open{display:block}
+.detail-screen::-webkit-scrollbar{display:none}
+.detail-hero{position:relative;height:200px;overflow:hidden}
+.detail-hero-bg{position:absolute;inset:0;background:var(--surface)}
+.detail-hero-bg img{width:100%;height:100%;object-fit:cover;filter:brightness(0.4) blur(8px);transform:scale(1.1)}
+.detail-hero-cover{position:absolute;bottom:0;left:50%;transform:translateX(-50%)}
+.detail-hero-cover img{width:80px;height:112px;object-fit:cover;border-radius:6px}
+.no-cover-hero{width:80px;height:112px;border-radius:6px;background:var(--surface3);display:flex;align-items:center;justify-content:center}
+.no-cover-hero svg{width:28px;height:28px;stroke:var(--text3);fill:none;stroke-width:1.5}
+.detail-topbar{position:absolute;top:0;left:0;right:0;display:flex;align-items:center;justify-content:space-between;padding:12px 16px;z-index:10}
+.back-btn{width:36px;height:36px;background:rgba(0,0,0,0.5);border-radius:50%;display:flex;align-items:center;justify-content:center;cursor:pointer;border:1px solid rgba(255,255,255,0.1)}
+.back-btn svg{width:18px;height:18px;stroke:white;fill:none;stroke-width:2}
+.detail-status-pill{padding:4px 10px;border-radius:20px;font-size:10px;font-weight:600;letter-spacing:0.5px}
+.detail-content{padding:16px}
+.detail-title{font-family:'Bebas Neue',sans-serif;font-size:26px;letter-spacing:2px;color:var(--text);line-height:1.1;margin-bottom:4px}
+.detail-author{font-size:14px;color:var(--text2);margin-bottom:16px}
+.status-tabs{display:flex;gap:4px;margin-bottom:16px}
+.status-tab{flex:1;padding:8px 4px;border-radius:8px;border:1px solid var(--border);background:var(--surface);cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:3px}
+.status-tab.active{background:var(--gold);border-color:var(--gold)}
+.status-tab svg{width:14px;height:14px;stroke:var(--text3);fill:none;stroke-width:1.5}
+.status-tab.active svg{stroke:var(--bg)}
+.status-tab span{font-size:9px;color:var(--text3);font-weight:500}
+.status-tab.active span{color:var(--bg)}
+.detail-section{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:14px;margin-bottom:10px}
+.detail-section-title{font-size:11px;color:var(--text3);letter-spacing:1px;text-transform:uppercase;margin-bottom:10px;display:flex;align-items:center;gap:6px}
+.detail-section-title svg{width:12px;height:12px;stroke:var(--gold);fill:none;stroke-width:2}
+.stars-input{display:flex;gap:6px}
+.star-input{width:28px;height:28px;cursor:pointer;fill:var(--surface3);stroke:var(--gold);stroke-width:1}
+.star-input.filled{fill:var(--gold)}
+textarea.notes-input{width:100%;background:none;border:none;outline:none;color:var(--text);font-family:'Inter',sans-serif;font-size:14px;resize:none;min-height:80px;line-height:1.6}
+textarea.notes-input::placeholder{color:var(--text3)}
+.reread-btns{display:flex;gap:6px}
+.reread-btn{flex:1;padding:8px;border-radius:8px;border:1px solid var(--border);background:var(--surface2);cursor:pointer;font-size:12px;color:var(--text2);text-align:center}
+.reread-btn.active{background:var(--gold);border-color:var(--gold);color:var(--bg);font-weight:600}
+.meta-grid{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.meta-item{display:flex;align-items:center;gap:8px;padding:8px;background:var(--surface2);border-radius:8px}
+.meta-item svg{width:14px;height:14px;stroke:var(--gold-dim);fill:none;stroke-width:1.5;flex-shrink:0}
+.meta-item span{font-size:12px;color:var(--text2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.genre-tag{display:inline-block;padding:4px 10px;background:rgba(245,166,35,0.1);border:1px solid var(--border2);border-radius:20px;font-size:11px;color:var(--gold);font-weight:500}
+.synopsis-text{font-size:13px;color:var(--text2);line-height:1.7}
+.reward-banner{background:var(--surface);border:1px solid var(--border2);border-radius:12px;padding:14px;display:flex;align-items:center;gap:12px;margin-bottom:10px}
+.reward-icon{width:44px;height:44px;background:var(--gold-glow);border-radius:10px;border:1px solid var(--border2);display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.reward-icon svg{width:22px;height:22px;fill:var(--gold)}
+.reward-label{font-size:11px;color:var(--text3);letter-spacing:1px;text-transform:uppercase}
+.reward-amount{font-family:'Bebas Neue',sans-serif;font-size:28px;color:var(--gold);line-height:1}
+.reward-hint{font-size:10px;color:var(--text3)}
+.progress-label{font-size:12px;color:var(--text2);margin-bottom:8px;display:flex;justify-content:space-between}
+.progress-track{height:6px;background:var(--surface3);border-radius:3px;overflow:hidden;margin-bottom:6px}
+.progress-fill-full{height:100%;background:var(--blue);border-radius:3px}
+.progress-input-row{display:flex;align-items:center;gap:8px}
+.progress-input-row input{flex:1;height:32px;background:var(--surface2);border:1px solid var(--border);border-radius:8px;color:var(--text);text-align:center;font-size:14px;font-weight:600;outline:none;font-family:'Inter',sans-serif}
+.progress-input-row input:focus{border-color:var(--gold)}
+.progress-input-row span{font-size:12px;color:var(--text2);white-space:nowrap}
+.save-btn{width:100%;padding:14px;background:var(--gold);border-radius:12px;border:none;color:var(--bg);font-size:15px;font-weight:700;font-family:'Inter',sans-serif;cursor:pointer;letter-spacing:0.5px;margin-top:4px}
+.save-btn:active{background:var(--gold2)}
+.delete-btn{width:100%;padding:12px;background:none;border:1px solid rgba(231,76,60,0.3);border-radius:12px;color:var(--red);font-size:13px;font-weight:500;font-family:'Inter',sans-serif;cursor:pointer;margin-top:8px;margin-bottom:16px}
+.delete-btn:active{background:rgba(231,76,60,0.1)}
+.add-screen{position:absolute;inset:0;background:var(--bg);z-index:400;overflow-y:auto;display:none;-webkit-overflow-scrolling:touch;padding-bottom:calc(var(--nav-h) + var(--safe-bottom))}
+.add-screen.open{display:block}
+.add-screen::-webkit-scrollbar{display:none}
+.add-header{display:flex;align-items:center;justify-content:space-between;padding:16px;border-bottom:1px solid var(--border);position:sticky;top:0;background:var(--bg);z-index:10}
+.add-header h2{font-family:'Bebas Neue',sans-serif;font-size:20px;letter-spacing:2px}
+.add-body{padding:16px}
+.field-group{margin-bottom:16px}
+.field-label{font-size:11px;color:var(--text3);letter-spacing:1px;text-transform:uppercase;margin-bottom:6px}
+.field-input{width:100%;background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:11px 14px;color:var(--text);font-size:14px;font-family:'Inter',sans-serif;outline:none;-webkit-appearance:none;appearance:none}
+.field-input:focus{border-color:var(--gold)}
+.field-input::placeholder{color:var(--text3)}
+select.field-input option{background:var(--surface)}
+.two-col{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.isbn-row{display:flex;gap:8px}
+.isbn-row .field-input{flex:1}
+.isbn-btn{padding:11px 14px;background:var(--gold);border-radius:10px;border:none;color:var(--bg);font-weight:700;font-size:13px;cursor:pointer;white-space:nowrap}
+.isbn-btn:active{background:var(--gold2)}
+.cover-preview-wrap{width:70px;height:98px;border-radius:8px;background:var(--surface2);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;margin-bottom:10px;overflow:hidden}
+.cover-preview-wrap img{width:70px;height:98px;object-fit:cover}
+.cover-preview-wrap svg{width:24px;height:24px;stroke:var(--text3);fill:none;stroke-width:1.5}
+.status-select-row{display:flex;gap:8px;flex-wrap:wrap}
+.status-opt{padding:7px 14px;border-radius:20px;border:1px solid var(--border);background:var(--surface);font-size:12px;color:var(--text2);cursor:pointer}
+.status-opt.s-terminado.active{background:var(--status-done);border-color:var(--status-done-text);color:var(--status-done-text)}
+.status-opt.s-leyendo.active{background:var(--status-reading);border-color:var(--status-reading-text);color:var(--status-reading-text)}
+.status-opt.s-pendiente.active{background:var(--status-pending);border-color:var(--status-pending-text);color:var(--status-pending-text)}
+.status-opt.s-wishlist.active{background:var(--status-wish);border-color:var(--status-wish-text);color:var(--status-wish-text)}
+.status-opt.s-abandonado.active{background:var(--status-abandon);border-color:var(--status-abandon-text);color:var(--status-abandon-text)}
+.divider{height:1px;background:var(--border);margin:8px 0 16px}
+.section-head{font-family:'Bebas Neue',sans-serif;font-size:15px;letter-spacing:2px;color:var(--text2);margin-bottom:12px}
+.wish-item{display:flex;align-items:center;gap:12px;padding:12px 16px;border-bottom:1px solid var(--border);cursor:pointer}
+.wish-item:active{opacity:0.7}
+.wish-item-info{flex:1;min-width:0}
+.wish-item-title{font-size:14px;font-weight:600;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wish-item-author{font-size:12px;color:var(--text2)}
+.wish-move-btn{padding:6px 12px;background:var(--gold-glow);border:1px solid var(--border2);border-radius:8px;color:var(--gold);font-size:11px;font-weight:600;cursor:pointer;flex-shrink:0;white-space:nowrap}
+.wish-move-btn:active{background:rgba(245,166,35,0.25)}
+.empty-state{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:60px 32px;text-align:center}
+.empty-state svg{width:48px;height:48px;stroke:var(--text3);fill:none;stroke-width:1;margin-bottom:16px}
+.empty-state h3{font-family:'Bebas Neue',sans-serif;font-size:22px;letter-spacing:2px;color:var(--text2);margin-bottom:8px}
+.empty-state p{font-size:13px;color:var(--text3);line-height:1.6}
+.profile-header{padding:24px 16px 16px;text-align:center}
+.profile-avatar{width:72px;height:72px;background:var(--gold-glow);border:2px solid var(--border2);border-radius:50%;display:flex;align-items:center;justify-content:center;margin:0 auto 12px}
+.profile-avatar svg{width:32px;height:32px;fill:var(--gold)}
+.profile-name{font-family:'Bebas Neue',sans-serif;font-size:22px;letter-spacing:2px;color:var(--text)}
+.profile-sub{font-size:12px;color:var(--text3);margin-top:2px}
+.profile-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding:0 16px 16px}
+.profile-stat{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:12px;text-align:center}
+.profile-stat-num{font-family:'Bebas Neue',sans-serif;font-size:28px;color:var(--gold);line-height:1}
+.profile-stat-label{font-size:10px;color:var(--text3);letter-spacing:1px;text-transform:uppercase;margin-top:2px}
+.achievements{padding:0 16px}
+.ach-item{display:flex;gap:12px;align-items:center;padding:12px;background:var(--surface);border:1px solid var(--border);border-radius:12px;margin-bottom:8px}
+.ach-icon{width:44px;height:44px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0}
+.ach-info{flex:1}
+.ach-name{font-size:14px;font-weight:600;color:var(--text);margin-bottom:2px}
+.ach-desc{font-size:12px;color:var(--text3)}
+.ach-pts{font-family:'Bebas Neue',sans-serif;font-size:18px;color:var(--gold)}
+.genre-chart{padding:0 16px 16px}
+.genre-item{margin-bottom:10px}
+.genre-row{display:flex;justify-content:space-between;align-items:center;margin-bottom:4px}
+.genre-name{font-size:12px;color:var(--text2)}
+.genre-count{font-size:12px;color:var(--text3)}
+.genre-bar-bg{height:4px;background:var(--surface3);border-radius:2px;overflow:hidden}
+.genre-bar-fill{height:100%;background:var(--gold);border-radius:2px}
+.toast{position:fixed;bottom:calc(var(--nav-h) + 16px);left:50%;transform:translateX(-50%) translateY(20px);background:var(--surface2);border:1px solid var(--border2);border-radius:10px;padding:10px 16px;font-size:13px;color:var(--text);z-index:9999;opacity:0;transition:all 0.25s;pointer-events:none;white-space:nowrap;max-width:calc(100% - 32px)}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+.isbn-loading{display:none;align-items:center;gap:8px;font-size:12px;color:var(--text3);padding:8px 0}
+.isbn-loading.show{display:flex}
+@keyframes spin{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}
+.spin{animation:spin 1s linear infinite;display:inline-block;width:14px;height:14px;border:2px solid var(--border);border-top-color:var(--gold);border-radius:50%}
+/* Smart search */
+.smart-search-wrap{position:relative;margin-bottom:4px}
+.smart-search-bar{display:flex;align-items:center;gap:8px;background:var(--surface2);border:1px solid var(--border2);border-radius:12px;padding:0 12px}
+.smart-search-bar svg{width:16px;height:16px;stroke:var(--gold);fill:none;stroke-width:2;flex-shrink:0}
+.smart-search-input{flex:1;background:none;border:none;outline:none;color:var(--text);font-size:15px;padding:12px 0;font-family:'Inter',sans-serif}
+.smart-search-input::placeholder{color:var(--text3)}
+.smart-search-clear{color:var(--text3);cursor:pointer;font-size:14px;padding:4px;line-height:1}
+.smart-results{background:var(--surface2);border:1px solid var(--border);border-radius:12px;margin-top:6px;overflow:hidden;max-height:320px;overflow-y:auto}
+.smart-results:empty{display:none}
+.smart-result-item{display:flex;align-items:center;gap:10px;padding:10px 12px;cursor:pointer;border-bottom:1px solid var(--border)}
+.smart-result-item:last-child{border-bottom:none}
+.smart-result-item:active{background:var(--surface3)}
+.smart-loading{display:flex;align-items:center;gap:8px;padding:14px 12px;font-size:12px;color:var(--text3)}
+.smart-empty{padding:14px 12px;font-size:12px;color:var(--text3);text-align:center}
+/* ISBN row with scan button */
+.isbn-scan-btn{width:40px;height:40px;background:var(--surface2);border:1px solid var(--border);border-radius:8px;display:flex;align-items:center;justify-content:center;cursor:pointer;flex-shrink:0;color:var(--gold)}
+.isbn-scan-btn svg{width:20px;height:20px}
+/* Cover action buttons */
+.cover-action-btn{width:34px;height:34px;background:var(--surface2);border:1px solid var(--border);border-radius:8px;display:flex;align-items:center;justify-content:center;cursor:pointer;color:var(--text2)}
+.cover-action-btn svg{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:1.5}
+.wallet-overlay{position:fixed;inset:0;background:rgba(0,0,0,0.75);z-index:1000;display:none;align-items:flex-end;justify-content:center;max-width:430px;left:50%;transform:translateX(-50%)}
+.wallet-overlay.open{display:flex}
+.wallet-panel{background:var(--surface);border:1px solid var(--border2);border-radius:20px 20px 0 0;width:100%;max-width:430px;max-height:85vh;overflow-y:auto;padding:20px 20px 40px}
+.wallet-header{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:20px}
+.wallet-actions{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:16px}
+.wallet-btn{display:flex;align-items:center;justify-content:center;gap:6px;padding:12px 8px;border-radius:10px;border:none;cursor:pointer;font-size:13px;font-weight:600;font-family:'Inter',sans-serif}
+.wallet-btn svg{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:2}
+.wallet-btn-add{background:var(--gold);color:var(--bg)}
+.wallet-btn-spend{background:var(--surface2);border:1px solid var(--border);color:var(--text)}
+.wallet-tx-form{background:var(--surface2);border:1px solid var(--border);border-radius:12px;padding:14px;margin-bottom:16px}
+.wallet-confirm-btn{flex:1;padding:10px;background:var(--gold);color:var(--bg);border:none;border-radius:8px;font-size:13px;font-weight:700;cursor:pointer;font-family:'Inter',sans-serif}
+.wallet-cancel-btn{padding:10px 16px;background:var(--surface3);color:var(--text2);border:none;border-radius:8px;font-size:13px;cursor:pointer;font-family:'Inter',sans-serif}
+.wallet-history-header{font-family:'Bebas Neue',sans-serif;font-size:14px;letter-spacing:2px;color:var(--text3);text-transform:uppercase;margin-bottom:10px}
+.wallet-history{display:flex;flex-direction:column;gap:6px}
+.wallet-tx{display:flex;align-items:center;justify-content:space-between;padding:10px 12px;background:var(--surface2);border-radius:8px;border:1px solid var(--border)}
+.wallet-tx-info{display:flex;flex-direction:column;gap:2px}
+.wallet-tx-desc{font-size:13px;color:var(--text)}
+.wallet-tx-date{font-size:11px;color:var(--text3)}
+.wallet-tx-val{font-family:'Bebas Neue',sans-serif;font-size:18px}
+.wallet-tx-val.pos{color:var(--green)}
+.wallet-tx-val.neg{color:#e74c3c}
+</style>
+</head>
+<body>
+<div id="app">
+  <div class="screen active" id="screen-home">
+    <div class="topbar"><div class="topbar-inner">
+      <div class="logo"><div class="logo-icon"><svg viewBox="0 0 24 24"><path d="M12 2C8 2 5 5 5 9c0 2 .8 3.8 2 5l-1 8h12l-1-8c1.2-1.2 2-3 2-5 0-4-3-7-7-7z"/></svg></div><div class="logo-text"><span class="logo-title">GOTHAM</span><span class="logo-sub">Library</span></div></div>
+      <div class="topbar-actions"><div class="icon-btn" onclick="goScreen('library')"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg></div></div>
+    </div></div>
+    <div id="home-content"></div>
+  </div>
+  <div class="screen" id="screen-library">
+    <div class="topbar"><div class="topbar-inner">
+      <div class="logo"><div class="logo-icon"><svg viewBox="0 0 24 24"><path d="M12 2C8 2 5 5 5 9c0 2 .8 3.8 2 5l-1 8h12l-1-8c1.2-1.2 2-3 2-5 0-4-3-7-7-7z"/></svg></div><div class="logo-text"><span class="logo-title">GOTHAM</span><span class="logo-sub">Library</span></div></div>
+      <div class="topbar-actions"><div class="icon-btn" onclick="toggleSort()"><svg viewBox="0 0 24 24"><path d="M3 6h18M7 12h10M11 18h2"/></svg></div></div>
+    </div></div>
+    <div class="search-bar"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg><input type="text" id="search-input" placeholder="Buscar por titulo o autor..." oninput="renderLibrary()"></div>
+    <div class="filter-row">
+      <div class="filter-chip active" onclick="setFilter('all',this)">Todos</div>
+      <div class="filter-chip" onclick="setFilter('leyendo',this)">Leyendo</div>
+      <div class="filter-chip" onclick="setFilter('pendiente',this)">Pendiente</div>
+      <div class="filter-chip" onclick="setFilter('terminado',this)">Terminado</div>
+      <div class="filter-chip" onclick="setFilter('abandonado',this)">Abandonado</div>
+    </div>
+    <div class="book-list" id="book-list"></div>
+  </div>
+  <div class="screen" id="screen-wishlist">
+    <div class="topbar"><div class="topbar-inner">
+      <div class="logo"><div class="logo-icon"><svg viewBox="0 0 24 24"><path d="M12 2C8 2 5 5 5 9c0 2 .8 3.8 2 5l-1 8h12l-1-8c1.2-1.2 2-3 2-5 0-4-3-7-7-7z"/></svg></div><div class="logo-text"><span class="logo-title">GOTHAM</span><span class="logo-sub">Library</span></div></div>
+    </div></div>
+    <div id="wish-content"></div>
+  </div>
+  <div class="screen" id="screen-profile"><div id="profile-content"></div></div>
+  <div class="detail-screen" id="detail-screen"></div>
+  <div class="add-screen" id="add-screen"></div>
+</div>
+
+<div id="nav">
+  <div class="nav-item active" id="nav-home" onclick="goScreen('home')"><svg viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/><polyline points="9,22 9,12 15,12 15,22"/></svg><span>Inicio</span><div class="nav-underline"></div></div>
+  <div class="nav-item" id="nav-library" onclick="goScreen('library')"><svg viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 016.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 014 19.5v-15A2.5 2.5 0 016.5 2z"/></svg><span>Biblioteca</span><div class="nav-underline"></div></div>
+  <div class="nav-add"><div class="nav-add-btn" onclick="openAdd()"><svg viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg></div></div>
+  <div class="nav-item" id="nav-wishlist" onclick="goScreen('wishlist')"><svg viewBox="0 0 24 24"><path d="M20.84 4.61a5.5 5.5 0 00-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 00-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 000-7.78z"/></svg><span>Wishlist</span><div class="nav-underline"></div></div>
+  <div class="nav-item" id="nav-profile" onclick="goScreen('profile')"><svg viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/></svg><span>Perfil</span><div class="nav-underline"></div></div>
+</div>
+
+<!-- WALLET OVERLAY -->
+<div class="wallet-overlay" id="wallet-overlay">
+  <div class="wallet-panel" id="wallet-panel">
+    <div class="wallet-header">
+      <div>
+        <div style="font-size:11px;letter-spacing:2px;color:var(--text3);text-transform:uppercase;margin-bottom:4px">Alcancía de lectura</div>
+        <div style="font-family:'Bebas Neue',sans-serif;font-size:36px;color:var(--gold);line-height:1" id="wallet-balance-display">€0.00</div>
+        <div style="font-size:11px;color:var(--text3);margin-top:2px">Gana €10 por cada libro terminado</div>
+      </div>
+      <div class="icon-btn" onclick="closeWallet()"><svg viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></div>
+    </div>
+    <div class="wallet-actions">
+      <button class="wallet-btn wallet-btn-add" onclick="openWalletTx('add')">
+        <svg viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+        Añadir fondos
+      </button>
+      <button class="wallet-btn wallet-btn-spend" onclick="openWalletTx('spend')">
+        <svg viewBox="0 0 24 24"><line x1="5" y1="12" x2="19" y2="12"/></svg>
+        Gastar (compré libro)
+      </button>
+    </div>
+    <div id="wallet-tx-form" style="display:none" class="wallet-tx-form">
+      <div class="field-group">
+        <div class="field-label" id="wallet-tx-label">Cantidad (€)</div>
+        <input class="field-input" type="number" id="wallet-tx-amount" min="0" step="0.01" placeholder="10.00">
+      </div>
+      <div class="field-group">
+        <div class="field-label">Nota (opcional)</div>
+        <input class="field-input" type="text" id="wallet-tx-note" placeholder="Ej: Compré Fight Club">
+      </div>
+      <div style="display:flex;gap:8px;margin-top:4px">
+        <button class="wallet-confirm-btn" id="wallet-confirm-btn" onclick="confirmWalletTx()">Confirmar</button>
+        <button class="wallet-cancel-btn" onclick="cancelWalletTx()">Cancelar</button>
+      </div>
+    </div>
+    <div class="wallet-history-header">Historial de movimientos</div>
+    <div id="wallet-history" class="wallet-history"></div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const SEED=[
+{id:'b1',title:'La Mitolog\xeda Cl\xe1sica',author:'Margot Arnand',status:'terminado',rating:5,cover:'',publisher:'',year:'',language:'ES',genre:'Mitolog\xeda',synopsis:'',notes:'',progress:100,reread:'si',points:10,isbn:''},
+{id:'b2',title:'El coraz\xf3n delator y otros cuentos (Ilustrado)',author:'Edgar Allan Poe',status:'terminado',rating:4,cover:'',publisher:'Pictus',year:'2012',language:'ES',genre:'Fiction',synopsis:'',notes:'',progress:100,reread:'si',points:10,isbn:'9789871534906'},
+{id:'b3',title:'La belleza de los locos',author:'Fernando Colina',status:'terminado',rating:3,cover:'',publisher:'',year:'',language:'ES',genre:'',synopsis:'',notes:'',progress:100,reread:null,points:10,isbn:''},
+{id:'b4',title:'Imago mundi',author:'Rafael Arr\xe1iz Lucca',status:'terminado',rating:5,cover:'',publisher:'',year:'',language:'ES',genre:'',synopsis:'',notes:'',progress:100,reread:null,points:10,isbn:''},
+{id:'b5',title:'Los detectives salvajes',author:'Roberto Bola\xf1o',status:'terminado',rating:5,cover:'',publisher:'',year:'',language:'ES',genre:'Literatura',synopsis:'',notes:'',progress:100,reread:null,points:10,isbn:''},
+{id:'b6',title:'El Cuervo',author:'Edgar Allan Poe',status:'terminado',rating:5,cover:'',publisher:'',year:'',language:'ES',genre:'Poes\xeda',synopsis:'',notes:'',progress:100,reread:null,points:10,isbn:''},
+{id:'b7',title:'Aquelarre de cuentos',author:'In\xe9s Ordiz',status:'terminado',rating:4,cover:'',publisher:'',year:'',language:'ES',genre:'',synopsis:'',notes:'',progress:100,reread:null,points:10,isbn:''},
+{id:'b8',title:'Mis mejores amigos',author:'Vinicio Romero Mart\xednez',status:'pendiente',rating:0,cover:'',publisher:'',year:'',language:'ES',genre:'',synopsis:'',notes:'',progress:0,reread:null,points:0,isbn:''},
+{id:'b9',title:'The Woman in White',author:'Wilkie Collins',status:'wishlist',rating:0,cover:'',publisher:'',year:'',language:'EN',genre:'Mystery',synopsis:'',notes:'',progress:0,reread:null,points:0,isbn:''},
+{id:'b10',title:'Dolores Claiborne',author:'Stephen King',status:'pendiente',rating:0,cover:'',publisher:'DEBOLSILLO',year:'2013',language:'ES',genre:'Fiction',synopsis:'Una novela \xedntimo y espeluznante.',notes:'',progress:0,reread:null,points:0,isbn:'9788490326237'},
+{id:'b11',title:'Batman',author:'Ostrander, Mandrake',status:'terminado',rating:4,cover:'',publisher:'',year:'',language:'ES',genre:'Comic',synopsis:'',notes:'',progress:100,reread:null,points:10,isbn:''},
+{id:'b12',title:'Los cuadernos de la cazadora Aterka',author:'Roc\xedo Cuervo',status:'terminado',rating:4,cover:'',publisher:'',year:'',language:'ES',genre:'',synopsis:'',notes:'',progress:100,reread:null,points:10,isbn:''},
+{id:'b13',title:'Amantes (Ilustrado)',author:'Oliverio Girondo',status:'terminado',rating:5,cover:'',publisher:'',year:'',language:'ES',genre:'Poes\xeda',synopsis:'',notes:'',progress:100,reread:null,points:10,isbn:''},
+{id:'b14',title:'Cuentos Completos/3',author:'Julio Cort\xe1zar',status:'terminado',rating:4,cover:'',publisher:'',year:'',language:'ES',genre:'Cuentos',synopsis:'',notes:'',progress:100,reread:null,points:10,isbn:''},
+{id:'b15',title:'Cuentos completos',author:'Julio Cort\xe1zar',status:'terminado',rating:4,cover:'',publisher:'',year:'',language:'ES',genre:'Cuentos',synopsis:'',notes:'',progress:100,reread:null,points:10,isbn:''},
+{id:'b16',title:'Confianza en uno Mismo',author:'Ralph Waldo Emerson',status:'pendiente',rating:4,cover:'',publisher:'',year:'',language:'ES',genre:'Filosof\xeda',synopsis:'',notes:'',progress:0,reread:null,points:0,isbn:''},
+{id:'b17',title:'El ingenio maligno',author:'Rafael Angel Herra',status:'terminado',rating:3,cover:'',publisher:'',year:'',language:'ES',genre:'',synopsis:'',notes:'',progress:100,reread:null,points:10,isbn:''},
+{id:'b18',title:'Textos selectos',author:'Oliverio Girondo, An\xedbal Jarkowski',status:'terminado',rating:5,cover:'',publisher:'',year:'',language:'ES',genre:'Literatura',synopsis:'',notes:'',progress:100,reread:null,points:10,isbn:''},
+{id:'b19',title:'Snuff',author:'Chuck Palahniuk',status:'terminado',rating:5,cover:'',publisher:'',year:'',language:'ES',genre:'Fiction',synopsis:'',notes:'',progress:100,reread:null,points:10,isbn:''},
+{id:'b20',title:'Flower Crowns & Fearsome Things',author:'Amanda Lovelace',status:'terminado',rating:4,cover:'',publisher:'',year:'',language:'EN',genre:'Poes\xeda',synopsis:'',notes:'',progress:100,reread:null,points:10,isbn:''},
+{id:'b21',title:'Different',author:'M\xf3nica Monta\xf1\xe9s',status:'terminado',rating:4,cover:'',publisher:'',year:'',language:'ES',genre:'',synopsis:'',notes:'',progress:100,reread:null,points:10,isbn:''},
+{id:'b22',title:'Rayuela (edici\xf3n conmemorativa)',author:'Julio Cort\xe1zar',status:'pendiente',rating:0,cover:'',publisher:'',year:'',language:'ES',genre:'Literatura',synopsis:'',notes:'',progress:0,reread:null,points:0,isbn:''},
+{id:'b23',title:'The Clowns of God',author:'Morris West',status:'pendiente',rating:0,cover:'',publisher:'',year:'',language:'EN',genre:'',synopsis:'',notes:'',progress:0,reread:null,points:0,isbn:''},
+{id:'b24',title:'Mujeres que corren con los lobos',author:'Clarissa Pinkola Est\xe9s',status:'pendiente',rating:0,cover:'',publisher:'',year:'',language:'ES',genre:'Psicolog\xeda',synopsis:'',notes:'',progress:0,reread:null,points:0,isbn:''},
+{id:'b25',title:'Women Who Run with the Wolves',author:'Clarissa Pinkola Est\xe9s Phd',status:'pendiente',rating:0,cover:'',publisher:'',year:'',language:'EN',genre:'Psychology',synopsis:'',notes:'',progress:0,reread:null,points:0,isbn:''},
+{id:'b26',title:'Library of Souls',author:'Ransom Riggs',status:'pendiente',rating:0,cover:'',publisher:'',year:'',language:'EN',genre:'Fantasy',synopsis:'',notes:'',progress:0,reread:null,points:0,isbn:''},
+{id:'b27',title:'The Master and Margarita',author:'Mikhail Bulgakov',status:'pendiente',rating:0,cover:'',publisher:'',year:'',language:'EN',genre:'Fiction',synopsis:'',notes:'',progress:0,reread:null,points:0,isbn:''},
+{id:'b28',title:'El monte de las \xe1nimas y otras leyendas g\xf3ticas',author:'Gustavo Adolfo B\xe9cquer',status:'pendiente',rating:0,cover:'',publisher:'',year:'',language:'ES',genre:'',synopsis:'',notes:'',progress:0,reread:null,points:0,isbn:''},
+{id:'b29',title:'Fight Club',author:'Chuck Palahniuk',status:'pendiente',rating:0,cover:'',publisher:'',year:'',language:'ES',genre:'Fiction',synopsis:'',notes:'',progress:0,reread:null,points:0,isbn:''},
+{id:'b30',title:'A History of Ghosts, Spirits and the Supernatural',author:'',status:'pendiente',rating:0,cover:'',publisher:'',year:'',language:'ES',genre:'',synopsis:'',notes:'',progress:0,reread:null,points:0,isbn:''},
+{id:'b31',title:'Memento',author:'Bego\xf1a Quesada',status:'pendiente',rating:0,cover:'',publisher:'',year:'',language:'ES',genre:'',synopsis:'',notes:'',progress:0,reread:null,points:0,isbn:''},
+{id:'b32',title:'El Anticristo',author:'Friedrich Nietzsche',status:'pendiente',rating:0,cover:'',publisher:'',year:'',language:'ES',genre:'Filosof\xeda',synopsis:'',notes:'',progress:0,reread:null,points:0,isbn:''},
+{id:'b33',title:'El caballero de la armadura oxidada',author:'Robert Fisher',status:'terminado',rating:5,cover:'',publisher:'',year:'',language:'ES',genre:'Autoayuda',synopsis:'',notes:'',progress:100,reread:null,points:10,isbn:''},
+{id:'b34',title:'Ocho millones de maneras de morir',author:'Lawrence Block',status:'leyendo',rating:0,cover:'',publisher:'',year:'',language:'ES',genre:'Thriller',synopsis:'',notes:'',progress:31,reread:null,points:0,isbn:''},
+{id:'b35',title:'\xc9tica eudemia',author:'Arist\xf3teles',status:'terminado',rating:5,cover:'',publisher:'',year:'',language:'ES',genre:'Filosof\xeda',synopsis:'',notes:'',progress:100,reread:null,points:10,isbn:''},
+{id:'b36',title:'Persuasi\xf3n de los d\xedas',author:'Oliverio Girondo',status:'terminado',rating:5,cover:'',publisher:'',year:'',language:'ES',genre:'Poes\xeda',synopsis:'',notes:'',progress:100,reread:null,points:10,isbn:''},
+{id:'b37',title:'En la masmedula',author:'Oliverio Girondo',status:'terminado',rating:5,cover:'',publisher:'',year:'',language:'ES',genre:'Poes\xeda',synopsis:'',notes:'',progress:100,reread:null,points:10,isbn:''},
+{id:'b38',title:'Cartas de mam\xe1',author:'Julio Cort\xe1zar',status:'terminado',rating:4,cover:'',publisher:'',year:'',language:'ES',genre:'Cuentos',synopsis:'',notes:'',progress:100,reread:null,points:10,isbn:''},
+{id:'b39',title:'El due\xf1o de la luz',author:'Ivonne Rivas',status:'terminado',rating:5,cover:'',publisher:'',year:'',language:'ES',genre:'',synopsis:'',notes:'',progress:100,reread:null,points:10,isbn:''},
+{id:'b40',title:'Death at the Sanatorium',author:'Ragnar J\xf3nasson',status:'terminado',rating:5,cover:'',publisher:'',year:'',language:'EN',genre:'Mystery',synopsis:'',notes:'',progress:100,reread:null,points:10,isbn:''},
+{id:'b41',title:'Sakura',author:'Elaine Vilar Madruga',status:'pendiente',rating:0,cover:'',publisher:'',year:'',language:'ES',genre:'',synopsis:'',notes:'',progress:0,reread:null,points:0,isbn:''},
+{id:'b42',title:'La cromatolog\xeda de la muerte',author:'Lucas Blanco Moreno',status:'terminado',rating:3,cover:'',publisher:'',year:'',language:'ES',genre:'',synopsis:'',notes:'',progress:100,reread:null,points:10,isbn:''},
+{id:'b43',title:'The Active Side of Infinity',author:'Carlos Castaneda',status:'terminado',rating:5,cover:'',publisher:'',year:'',language:'EN',genre:'',synopsis:'',notes:'',progress:100,reread:null,points:10,isbn:''},
+{id:'b44',title:'El Amor Inteligente',author:'Enrique Rojas',status:'terminado',rating:2,cover:'',publisher:'',year:'',language:'ES',genre:'',synopsis:'',notes:'',progress:100,reread:null,points:10,isbn:''},
+{id:'b45',title:'Asfixia',author:'Chuck Palahniuk',status:'terminado',rating:5,cover:'',publisher:'',year:'',language:'ES',genre:'Fiction',synopsis:'',notes:'',progress:100,reread:null,points:10,isbn:''},
+{id:'b46',title:'Ficciones',author:'Jorge Luis Borges',status:'terminado',rating:5,cover:'',publisher:'',year:'',language:'ES',genre:'Cuentos',synopsis:'',notes:'',progress:100,reread:null,points:10,isbn:''},
+{id:'b47',title:'La sanguijuela de mi ni\xf1a',author:'Christopher Moore',status:'terminado',rating:4,cover:'',publisher:'',year:'',language:'ES',genre:'Fiction',synopsis:'',notes:'',progress:100,reread:null,points:10,isbn:''},
+{id:'b48',title:'La Fanfarlo',author:'Charles Baudelaire',status:'terminado',rating:5,cover:'',publisher:'',year:'',language:'ES',genre:'Literatura',synopsis:'',notes:'',progress:100,reread:null,points:10,isbn:''},
+{id:'b49',title:'Dracula and Other Horror Classics',author:'Bram Stoker',status:'pendiente',rating:0,cover:'',publisher:'',year:'',language:'EN',genre:'Horror',synopsis:'',notes:'',progress:0,reread:null,points:0,isbn:''},
+{id:'b50',title:'Illuminations',author:'Alan Moore',status:'pendiente',rating:0,cover:'',publisher:'',year:'',language:'EN',genre:'',synopsis:'',notes:'',progress:0,reread:null,points:0,isbn:''},
+{id:'b51',title:'Batman: Night of the Owls',author:'Various',status:'pendiente',rating:0,cover:'',publisher:'',year:'',language:'EN',genre:'Comic',synopsis:'',notes:'',progress:0,reread:null,points:0,isbn:''},
+{id:'b52',title:'Venenos',author:'Ben Hubbard',status:'pendiente',rating:0,cover:'',publisher:'',year:'',language:'ES',genre:'',synopsis:'',notes:'',progress:0,reread:null,points:0,isbn:''},
+{id:'b53',title:'El Libro de Los Mediums',author:'Allan Kardec',status:'pendiente',rating:0,cover:'',publisher:'',year:'',language:'ES',genre:'',synopsis:'',notes:'',progress:0,reread:null,points:0,isbn:''},
+{id:'b54',title:'Acerca del alma',author:'Arist\xf3teles',status:'pendiente',rating:0,cover:'',publisher:'',year:'',language:'ES',genre:'Filosof\xeda',synopsis:'',notes:'',progress:0,reread:null,points:0,isbn:''},
+{id:'b55',title:'Nocturnos',author:'Javier P\xe9rez Campos',status:'pendiente',rating:0,cover:'',publisher:'',year:'',language:'ES',genre:'',synopsis:'',notes:'',progress:0,reread:null,points:0,isbn:''},
+{id:'b56',title:'Wolverine',author:'Paul Jenkins, Andy Kubert and Richard Isanove',status:'pendiente',rating:0,cover:'',publisher:'',year:'',language:'EN',genre:'Comic',synopsis:'',notes:'',progress:0,reread:null,points:0,isbn:''},
+{id:'b57',title:'Sana a Tus Antepasados Para Sanar Tu Vida',author:'Shelley A. Kaehr',status:'terminado',rating:4,cover:'',publisher:'',year:'',language:'ES',genre:'',synopsis:'',notes:'',progress:100,reread:null,points:10,isbn:''},
+{id:'b58',title:'Jung, Un Viaje Hacia Si Mismo',author:'Fredric Lenoir',status:'terminado',rating:4,cover:'',publisher:'',year:'',language:'ES',genre:'Psicolog\xeda',synopsis:'',notes:'',progress:100,reread:null,points:10,isbn:''},
+{id:'b59',title:'Classic Ghost Stories',author:'Miles Kelly',status:'pendiente',rating:0,cover:'',publisher:'Miles Kelly Publishing',year:'2022',language:'ES',genre:'Juvenile Fiction',synopsis:'',notes:'',progress:0,reread:null,points:0,isbn:'9781789995308'},
+{id:'b60',title:'Muchas vidas, muchos maestros',author:'Brian L. Weiss',status:'pendiente',rating:0,cover:'',publisher:'',year:'',language:'ES',genre:'',synopsis:'',notes:'',progress:0,reread:null,points:0,isbn:''},
+{id:'b61',title:'La Invenci\xf3n del Sonido',author:'Chuck Palahniuk',status:'pendiente',rating:0,cover:'',publisher:'',year:'',language:'ES',genre:'Fiction',synopsis:'',notes:'',progress:0,reread:null,points:0,isbn:''},
+{id:'b62',title:'The Life of Chuck',author:'Stephen King',status:'pendiente',rating:0,cover:'',publisher:'',year:'',language:'EN',genre:'Fiction',synopsis:'',notes:'',progress:0,reread:null,points:0,isbn:''},
+{id:'b63',title:'La muchacha indecible',author:'Giorgio Agamben, Monica Ferrando',status:'terminado',rating:5,cover:'',publisher:'',year:'',language:'ES',genre:'',synopsis:'',notes:'',progress:100,reread:null,points:10,isbn:''},
+{id:'b64',title:'Rebeli\xf3n en la granja',author:'George Orwell',status:'terminado',rating:5,cover:'',publisher:'',year:'',language:'ES',genre:'Fiction',synopsis:'',notes:'',progress:100,reread:null,points:10,isbn:''},
+{id:'b65',title:'The Arrival',author:'Shaun Tan',status:'terminado',rating:5,cover:'',publisher:'',year:'',language:'EN',genre:'',synopsis:'',notes:'',progress:100,reread:null,points:10,isbn:''},
+{id:'b66',title:'La condesa sangrienta',author:'Alejandra Pizarnik',status:'terminado',rating:5,cover:'',publisher:'',year:'',language:'ES',genre:'Literatura',synopsis:'',notes:'',progress:100,reread:null,points:10,isbn:''},
+{id:'b67',title:'Batman (1940-2011) #661',author:'John Ostrander',status:'terminado',rating:3,cover:'',publisher:'',year:'',language:'EN',genre:'Comic',synopsis:'',notes:'',progress:100,reread:null,points:10,isbn:''},
+{id:'b68',title:'Batman Character Encyclopedia',author:'Matthew K. Manning',status:'terminado',rating:4,cover:'',publisher:'',year:'',language:'EN',genre:'Comic',synopsis:'',notes:'',progress:100,reread:null,points:10,isbn:''},
+{id:'b69',title:'El eco de mis muertes',author:'Santiago Caruso',status:'pendiente',rating:0,cover:'',publisher:'',year:'',language:'ES',genre:'',synopsis:'',notes:'',progress:0,reread:null,points:0,isbn:''},
+{id:'b70',title:'Poes\xedas Selectas',author:'Charles Baudelaire',status:'terminado',rating:5,cover:'',publisher:'',year:'',language:'ES',genre:'Poes\xeda',synopsis:'',notes:'',progress:100,reread:null,points:10,isbn:''},
+{id:'b71',title:'Diccionario de los sue\xf1os',author:'Debra Simko',status:'terminado',rating:3,cover:'',publisher:'',year:'',language:'ES',genre:'',synopsis:'',notes:'',progress:100,reread:null,points:10,isbn:''},
+{id:'b72',title:'Historias de cronopios y de famas',author:'Julio Cort\xe1zar',status:'terminado',rating:5,cover:'',publisher:'',year:'',language:'ES',genre:'Cuentos',synopsis:'',notes:'',progress:100,reread:null,points:10,isbn:''},
+{id:'b73',title:'El Gran Desaf\xedo del Caballero de la Armadura Oxidada',author:'Rabi Aharon Shiezinger',status:'terminado',rating:1,cover:'',publisher:'',year:'',language:'ES',genre:'',synopsis:'',notes:'',progress:100,reread:null,points:10,isbn:''},
+{id:'b74',title:'Vampiros',author:'J. Sheridan Le Fanu, A.K. Tolst\xf3i',status:'terminado',rating:4,cover:'',publisher:'',year:'',language:'ES',genre:'Horror',synopsis:'',notes:'',progress:100,reread:null,points:10,isbn:''},
+{id:'b75',title:'Condenada',author:'Chuck Palahniuk',status:'terminado',rating:5,cover:'',publisher:'',year:'',language:'ES',genre:'Fiction',synopsis:'',notes:'',progress:100,reread:null,points:10,isbn:''}
+];
+
+let books=[],curFilter='all',sortMode='recent',editId=null,addRating=0,addStatus='pendiente';
+let walletBalance=0,walletTxList=[],walletMode='add';
+
+function loadBooks(){
+  const s=localStorage.getItem('gl_books');
+  if(s){try{books=JSON.parse(s);}catch(e){books=SEED.map(b=>({...b}));}}
+  else{books=SEED.map(b=>({...b}));saveBooks();}
+  // Auto-fetch covers for books missing them
+  setTimeout(()=>autoLoadCovers(),500);
+}
+function saveBooks(){localStorage.setItem('gl_books',JSON.stringify(books));}
+function genId(){return 'b'+Date.now()+Math.random().toString(36).slice(2,6);}
+function totalPts(){return walletBalance;}
+
+// ── COVER AUTO-LOADER ──────────────────────────────────────────────
+async function autoLoadCovers(){
+  const missing=books.filter(b=>!b.cover&&b.title);
+  if(!missing.length)return;
+  for(const b of missing.slice(0,20)){
+    try{
+      const q=encodeURIComponent(b.title+(b.author?' '+b.author:''));
+      const res=await fetch(`https://openlibrary.org/search.json?q=${q}&limit=1&fields=cover_i`);
+      const data=await res.json();
+      const coverId=data.docs&&data.docs[0]&&data.docs[0].cover_i;
+      if(coverId){
+        b.cover=`https://covers.openlibrary.org/b/id/${coverId}-M.jpg`;
+        saveBooks();
+        // Re-render any visible img with matching id
+        document.querySelectorAll(`[data-bookid="${b.id}"] .book-thumb`).forEach(el=>{
+          el.innerHTML=`<img src="${b.cover}" onerror="this.parentNode.innerHTML='<svg viewBox=\\'0 0 24 24\\'><path d=\\'M4 19.5A2.5 2.5 0 016.5 17H20\\'/><path d=\\'M6.5 2H20v20H6.5A2.5 2.5 0 014 19.5v-15A2.5 2.5 0 016.5 2z\\'/></svg>'">`;
+        });
+      }
+    }catch(e){}
+    await new Promise(r=>setTimeout(r,120));
+  }
+}
+
+// ── WALLET ──────────────────────────────────────────────────────────
+function loadWallet(){
+  const w=localStorage.getItem('gl_wallet');
+  if(w){try{const d=JSON.parse(w);walletBalance=d.balance||0;walletTxList=d.txs||[];}catch(e){}}
+}
+function saveWallet(){localStorage.setItem('gl_wallet',JSON.stringify({balance:walletBalance,txs:walletTxList}));}
+
+function openWallet(){
+  loadWallet();
+  document.getElementById('wallet-balance-display').textContent='€'+walletBalance.toFixed(2);
+  renderWalletHistory();
+  cancelWalletTx();
+  document.getElementById('wallet-overlay').classList.add('open');
+}
+function closeWallet(){document.getElementById('wallet-overlay').classList.remove('open');renderHome();renderProfile();}
+
+function openWalletTx(mode){
+  walletMode=mode;
+  document.getElementById('wallet-tx-label').textContent=mode==='add'?'Cantidad a añadir (€)':'Cantidad gastada (€)';
+  document.getElementById('wallet-tx-amount').value='';
+  document.getElementById('wallet-tx-note').value=mode==='spend'?'Compré un libro':'';
+  document.getElementById('wallet-tx-form').style.display='block';
+  document.getElementById('wallet-confirm-btn').textContent=mode==='add'?'Añadir al saldo':'Descontar del saldo';
+  document.getElementById('wallet-tx-amount').focus();
+}
+function cancelWalletTx(){document.getElementById('wallet-tx-form').style.display='none';}
+
+function confirmWalletTx(){
+  const amt=parseFloat(document.getElementById('wallet-tx-amount').value)||0;
+  if(amt<=0){showToast('Introduce una cantidad válida');return;}
+  const note=document.getElementById('wallet-tx-note').value||( walletMode==='add'?'Depósito manual':'Gasto manual');
+  const sign=walletMode==='add'?1:-1;
+  walletBalance=Math.max(0,walletBalance+sign*amt);
+  walletTxList.unshift({id:genId(),type:walletMode,amount:amt,note,date:new Date().toLocaleDateString('es-ES')});
+  saveWallet();
+  document.getElementById('wallet-balance-display').textContent='€'+walletBalance.toFixed(2);
+  renderWalletHistory();
+  cancelWalletTx();
+  showToast(walletMode==='add'?`+€${amt.toFixed(2)} añadidos`:`-€${amt.toFixed(2)} descontados`);
+}
+
+function addBookReward(title){
+  walletBalance+=10;
+  walletTxList.unshift({id:genId(),type:'add',amount:10,note:'📖 '+( title||'Libro terminado'),date:new Date().toLocaleDateString('es-ES')});
+  saveWallet();
+}
+
+function renderWalletHistory(){
+  const el=document.getElementById('wallet-history');
+  if(!walletTxList.length){el.innerHTML='<p style="font-size:12px;color:var(--text3);text-align:center;padding:16px 0">Sin movimientos aún</p>';return;}
+  el.innerHTML=walletTxList.slice(0,30).map(tx=>`
+    <div class="wallet-tx">
+      <div class="wallet-tx-info"><div class="wallet-tx-desc">${esc(tx.note)}</div><div class="wallet-tx-date">${tx.date}</div></div>
+      <div style="display:flex;align-items:center;gap:8px">
+        <div class="wallet-tx-val ${tx.type==='add'?'pos':'neg'}">${tx.type==='add'?'+':'-'}€${tx.amount.toFixed(2)}</div>
+        <div onclick="deleteTx('${tx.id}')" style="width:24px;height:24px;display:flex;align-items:center;justify-content:center;cursor:pointer;color:var(--text3);border-radius:4px;border:1px solid var(--border);font-size:12px;flex-shrink:0">✕</div>
+      </div>
+    </div>`).join('');
+}
+
+function deleteTx(id){
+  const tx=walletTxList.find(t=>t.id===id);
+  if(!tx)return;
+  const sign=tx.type==='add'?-1:1;
+  walletBalance=Math.max(0,walletBalance+sign*tx.amount);
+  walletTxList=walletTxList.filter(t=>t.id!==id);
+  saveWallet();
+  document.getElementById('wallet-balance-display').textContent='€'+walletBalance.toFixed(2);
+  renderWalletHistory();
+  showToast('Movimiento eliminado');
+}
+
+function goScreen(n){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(i=>i.classList.remove('active'));
+  document.getElementById('screen-'+n).classList.add('active');
+  const ni=document.getElementById('nav-'+n);if(ni)ni.classList.add('active');
+  if(n==='home')renderHome();
+  if(n==='library')renderLibrary();
+  if(n==='wishlist')renderWishlist();
+  if(n==='profile')renderProfile();
+}
+
+function renderHome(){
+  loadWallet();
+  const done=books.filter(b=>b.status==='terminado');
+  const reading=books.filter(b=>b.status==='leyendo');
+  const pending=books.filter(b=>b.status==='pendiente').length;
+  const pts=walletBalance;
+  const inLib=books.filter(b=>b.status!=='wishlist');
+  const recent=[...inLib].slice(-5).reverse();
+  let rCards=reading.length?reading.map(b=>`
+    <div class="reading-card" onclick="openDetail('${b.id}')">
+      <div class="cover-placeholder">${b.cover?`<img src="${b.cover}" style="width:52px;height:74px;object-fit:cover;border-radius:6px" onerror="this.parentNode.innerHTML='<svg viewBox=\\'0 0 24 24\\'><path d=\\'M4 19.5A2.5 2.5 0 016.5 17H20\\'/><path d=\\'M6.5 2H20v20H6.5A2.5 2.5 0 014 19.5v-15A2.5 2.5 0 016.5 2z\\'/></svg>'">`:'<svg viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 016.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 014 19.5v-15A2.5 2.5 0 016.5 2z"/></svg>'}</div>
+      <div class="reading-info"><div class="reading-status">Misi\xf3n activa</div><div class="reading-title">${esc(b.title)}</div><div class="reading-author">${esc(b.author)}</div><div class="progress-bar"><div class="progress-fill" style="width:${b.progress||0}%"></div></div><div class="progress-text">${b.progress||0}% completado</div></div>
+    </div>`).join(''):`<div style="padding:0 16px 8px"><div style="background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:16px;text-align:center"><p style="font-size:13px;color:var(--text3)">Sin misi\xf3n activa. A\xf1ade un libro y m\xe1rcalo como <em>Leyendo</em></p></div></div>`;
+  let rList=recent.map(b=>`<div class="book-item" onclick="openDetail('${b.id}')">${thumb(b)}<div class="book-meta"><div class="book-title">${esc(b.title)}</div><div class="book-author">${esc(b.author)}</div><div class="book-badges">${badge(b)}${b.rating>0?stars(b.rating):''}</div></div></div>`).join('');
+  document.getElementById('home-content').innerHTML=`
+    <div class="home-hero"><div class="home-greeting">Panel de Control</div><div class="home-title">Tu <span>Archivo</span><br>Personal</div></div>
+    <div class="stats-grid">
+      <div class="stat-card" style="--accent:var(--green)"><div class="stat-label">Casos cerrados</div><div class="stat-num">${done.length}</div><div class="stat-sub">terminados</div></div>
+      <div class="stat-card" style="--accent:var(--blue)"><div class="stat-label">Misiones</div><div class="stat-num">${reading.length}</div><div class="stat-sub">en curso</div></div>
+      <div class="stat-card" style="--accent:var(--gold)"><div class="stat-label">Pendientes</div><div class="stat-num">${pending}</div><div class="stat-sub">en archivo</div></div>
+      <div class="stat-card" style="--accent:var(--purple)"><div class="stat-label">Total</div><div class="stat-num">${inLib.length}</div><div class="stat-sub">en biblioteca</div></div>
+    </div>
+    <div class="points-banner" onclick="openWallet()" style="cursor:pointer"><div class="points-icon"><svg viewBox="0 0 24 24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg></div><div style="flex:1"><div class="points-label">Tu alcancía de lectura</div><div class="points-amount">€${pts.toFixed(2)}</div><div class="points-hint">+€10 por libro terminado · Toca para gestionar</div></div><svg style="width:16px;height:16px;stroke:var(--text3);fill:none;stroke-width:2" viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg></div>
+    <div class="section-header"><span class="section-title">Misi\xf3n Activa</span></div>${rCards}
+    <div class="section-header"><span class="section-title">Recientes</span><span class="section-link" onclick="goScreen('library')">Ver todo \u2192</span></div>
+    <div class="recent-list">${rList||'<p style="font-size:13px;color:var(--text3);padding:16px">Sin registros a\xfan</p>'}</div>`;
+}
+
+function setFilter(f,el){curFilter=f;document.querySelectorAll('.filter-chip').forEach(c=>c.classList.remove('active'));el.classList.add('active');renderLibrary();}
+function toggleSort(){sortMode=sortMode==='recent'?'alpha':'recent';renderLibrary();showToast(sortMode==='alpha'?'Orden: A\u2013Z':'Orden: Recientes');}
+function renderLibrary(){
+  const q=(document.getElementById('search-input')||{value:''}).value.toLowerCase();
+  let list=books.filter(b=>b.status!=='wishlist');
+  if(curFilter!=='all')list=list.filter(b=>b.status===curFilter);
+  if(q)list=list.filter(b=>b.title.toLowerCase().includes(q)||b.author.toLowerCase().includes(q));
+  if(sortMode==='alpha')list.sort((a,b)=>a.title.localeCompare(b.title));
+  const el=document.getElementById('book-list');if(!el)return;
+  if(!list.length){el.innerHTML=`<div class="empty-state"><svg viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 016.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 014 19.5v-15A2.5 2.5 0 016.5 2z"/></svg><h3>Sin resultados</h3><p>No hay libros que coincidan</p></div>`;return;}
+  el.innerHTML=list.map(b=>`<div class="book-item" onclick="openDetail('${b.id}')">${thumb(b)}<div class="book-meta"><div class="book-title">${esc(b.title)}</div><div class="book-author">${esc(b.author)}</div><div class="book-badges">${badge(b)}${b.rating>0?stars(b.rating):''}${b.status==='leyendo'?`<div class="progress-mini"><div class="progress-mini-bar"><div class="progress-mini-fill" style="width:${b.progress||0}%"></div></div><span>${b.progress||0}%</span></div>`:''}</div></div></div>`).join('');
+}
+
+function renderWishlist(){
+  const wish=books.filter(b=>b.status==='wishlist');
+  const el=document.getElementById('wish-content');
+  let html=wish.length?wish.map(b=>`<div class="wish-item" onclick="openDetail('${b.id}')">${thumb(b)}<div class="wish-item-info"><div class="wish-item-title">${esc(b.title)}</div><div class="wish-item-author">${esc(b.author)}</div></div><div class="wish-move-btn" onclick="event.stopPropagation();moveWish('${b.id}')">\u2192 Archivo</div></div>`).join(''):`<div class="empty-state"><svg viewBox="0 0 24 24"><path d="M20.84 4.61a5.5 5.5 0 00-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 00-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 000-7.78z"/></svg><h3>Sin objetivos</h3><p>A\xf1ade libros a tu wishlist</p></div>`;
+  el.innerHTML=`<div style="padding:16px 16px 4px;font-family:'Bebas Neue',sans-serif;font-size:20px;letter-spacing:3px;color:var(--text2)">OBJETIVOS DE COMPRA <span style="color:var(--gold)">(${wish.length})</span></div>${html}`;
+}
+function moveWish(id){const b=books.find(x=>x.id===id);if(b){b.status='pendiente';saveBooks();renderWishlist();showToast('Movido a Biblioteca');}}
+
+function renderProfile(){
+  loadWallet();
+  const done=books.filter(b=>b.status==='terminado');
+  const reading=books.filter(b=>b.status==='leyendo').length;
+  const pts=walletBalance;
+  const avg=done.length?(done.reduce((s,b)=>s+(b.rating||0),0)/done.length).toFixed(1):'--';
+  const genres={};books.forEach(b=>{if(b.genre&&b.status==='terminado')genres[b.genre]=(genres[b.genre]||0)+1;});
+  const topG=Object.entries(genres).sort((a,b)=>b[1]-a[1]).slice(0,5);
+  const maxG=topG[0]?topG[0][1]:1;
+  const authors={};done.forEach(b=>{if(b.author){b.author.split(',').forEach(a=>{const k=a.trim();if(k)authors[k]=(authors[k]||0)+1;});}});
+  const topA=Object.entries(authors).sort((a,b)=>b[1]-a[1]).slice(0,5);
+  const maxA=topA[0]?topA[0][1]:1;
+  const achs=[
+    {icon:'⭐',name:'Primer caso cerrado',desc:'Termina tu primer libro',ok:done.length>=1,pts:50},
+    {icon:'📚',name:'Biblioteca en marcha',desc:'10 libros en tu archivo',ok:books.filter(b=>b.status!=='wishlist').length>=10,pts:100},
+    {icon:'🏆',name:'Veinte casos cerrados',desc:'Termina 20 libros',ok:done.length>=20,pts:250},
+    {icon:'🔥',name:'Agente de élite',desc:'Termina 50 libros',ok:done.length>=50,pts:500},
+    {icon:'💫',name:'Crítico literario',desc:'Califica 10 libros con 5 estrellas',ok:done.filter(b=>b.rating===5).length>=10,pts:150},
+  ];
+  const genreChart=topG.length?'<div class="section-header"><span class="section-title">Géneros favoritos</span></div><div class="genre-chart">'+topG.map(([g,cnt])=>'<div class="genre-item"><div class="genre-row"><span class="genre-name">'+esc(g)+'</span><span class="genre-count">'+cnt+'</span></div><div class="genre-bar-bg"><div class="genre-bar-fill" style="width:'+Math.round(cnt/maxG*100)+'%"></div></div></div>').join('')+'</div>':'';
+  const authorChart=topA.length?'<div class="section-header"><span class="section-title">Autores más leídos</span></div><div class="genre-chart">'+topA.map(([a,cnt])=>'<div class="genre-item"><div class="genre-row"><span class="genre-name">'+esc(a)+'</span><span class="genre-count">'+cnt+'</span></div><div class="genre-bar-bg"><div class="genre-bar-fill" style="width:'+Math.round(cnt/maxA*100)+'%;background:var(--blue)"></div></div></div>').join('')+'</div>':'';
+  const achsHtml=achs.map(a=>'<div class="ach-item" style="opacity:'+(a.ok?1:0.35)+'"><div class="ach-icon" style="background:'+(a.ok?'rgba(245,166,35,0.15)':'var(--surface2)')+'">'+a.icon+'</div><div class="ach-info"><div class="ach-name">'+a.name+'</div><div class="ach-desc">'+a.desc+'</div></div><div class="ach-pts">€'+a.pts+'</div></div>').join('');
+  document.getElementById('profile-content').innerHTML=`
+    <div class="topbar"><div class="topbar-inner"><div class="logo"><div class="logo-icon"><svg viewBox="0 0 24 24"><path d="M12 2C8 2 5 5 5 9c0 2 .8 3.8 2 5l-1 8h12l-1-8c1.2-1.2 2-3 2-5 0-4-3-7-7-7z"/></svg></div><div class="logo-text"><span class="logo-title">GOTHAM</span><span class="logo-sub">Library</span></div></div></div></div>
+    <div class="profile-header"><div class="profile-avatar"><svg viewBox="0 0 24 24"><path d="M12 2C8 2 5 5 5 9c0 2 .8 3.8 2 5l-1 8h12l-1-8c1.2-1.2 2-3 2-5 0-4-3-7-7-7z"/></svg></div><div class="profile-name">DETECTIVE</div><div class="profile-sub">Nivel ${Math.floor(done.length/10)+1} · €${pts.toFixed(2)} acumulados</div></div>
+    <div class="profile-stats">
+      <div class="profile-stat"><div class="profile-stat-num">${done.length}</div><div class="profile-stat-label">Cerrados</div></div>
+      <div class="profile-stat"><div class="profile-stat-num">${reading}</div><div class="profile-stat-label">Activos</div></div>
+      <div class="profile-stat"><div class="profile-stat-num">${avg}</div><div class="profile-stat-label">Promedio ★</div></div>
+    </div>
+    <div class="points-banner" onclick="openWallet()" style="cursor:pointer;margin:8px 16px 0">
+      <div class="points-icon"><svg viewBox="0 0 24 24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg></div>
+      <div style="flex:1"><div class="points-label">Alcancía de lectura</div><div class="points-amount">€${pts.toFixed(2)}</div></div>
+      <svg style="width:16px;height:16px;stroke:var(--text3);fill:none;stroke-width:2" viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg>
+    </div>
+    ${genreChart}
+    ${authorChart}
+    <div class="section-header"><span class="section-title">Logros</span></div>
+    <div class="achievements" style="padding-bottom:16px">${achsHtml}</div>`;
+}
+function openDetail(id){
+  const b=books.find(x=>x.id===id);if(!b)return;
+  editId=id;
+  const ds=document.getElementById('detail-screen');
+  ds.innerHTML=buildDetail(b);
+  ds.classList.add('open');
+  ds.scrollTop=0;
+}
+function closeDetail(){
+  document.getElementById('detail-screen').classList.remove('open');
+  editId=null;
+  renderHome();renderLibrary();renderWishlist();
+}
+function buildDetail(b){
+  const SL={pendiente:'Pendiente',leyendo:'Leyendo',terminado:'Terminado',abandonado:'Abandonado',wishlist:'Wishlist'};
+  const SC={pendiente:'var(--status-pending-text)',leyendo:'var(--status-reading-text)',terminado:'var(--status-done-text)',abandonado:'var(--status-abandon-text)',wishlist:'var(--status-wish-text)'};
+  const SB={pendiente:'var(--status-pending)',leyendo:'var(--status-reading)',terminado:'var(--status-done)',abandonado:'var(--status-abandon)',wishlist:'var(--status-wish)'};
+  const SI={pendiente:'<path d="M12 22c5.523 0 10-4.477 10-10S17.523 2 12 2 2 6.477 2 12s4.477 10 10 10z"/><polyline points="12 6 12 12 16 14"/>',leyendo:'<path d="M4 19.5A2.5 2.5 0 016.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 014 19.5v-15A2.5 2.5 0 016.5 2z"/>',terminado:'<path d="M12 22c5.523 0 10-4.477 10-10S17.523 2 12 2 2 6.477 2 12s4.477 10 10 10z"/><polyline points="9 11 12 14 22 4"/>',abandonado:'<path d="M12 22c5.523 0 10-4.477 10-10S17.523 2 12 2 2 6.477 2 12s4.477 10 10 10z"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/>',wishlist:'<path d="M20.84 4.61a5.5 5.5 0 00-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 00-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 000-7.78z"/>'};
+  const tabs=['pendiente','leyendo','terminado','abandonado','wishlist'].map(s=>`<div class="status-tab${b.status===s?' active':''}" onclick="chStatus('${s}')"><svg viewBox="0 0 24 24">${SI[s]}</svg><span>${SL[s]}</span></div>`).join('');
+  const starsE=[1,2,3,4,5].map(n=>`<svg class="star-input${n<=(b.rating||0)?' filled':''}" onclick="setRating(${n})" viewBox="0 0 24 24"><polygon points="12,2 15.09,8.26 22,9.27 17,14.14 18.18,21.02 12,17.77 5.82,21.02 7,14.14 2,9.27 8.91,8.26"/></svg>`).join('');
+  const iT=b.status==='terminado',iL=b.status==='leyendo';
+  const heroImg=b.cover?`<img src="${b.cover}" onerror="this.style.display='none'">`:'';
+  const coverImg=b.cover?`<img src="${b.cover}" onerror="this.outerHTML='<div class=\\'no-cover-hero\\'><svg viewBox=\\"0 0 24 24\\" style=\\"width:28px;height:28px;stroke:var(--text3);fill:none;stroke-width:1.5\\"><path d=\\"M4 19.5A2.5 2.5 0 016.5 17H20\\"/><path d=\\"M6.5 2H20v20H6.5A2.5 2.5 0 014 19.5v-15A2.5 2.5 0 016.5 2z\\"/></svg></div>'">`:'<div class="no-cover-hero"><svg viewBox="0 0 24 24" style="width:28px;height:28px;stroke:var(--text3);fill:none;stroke-width:1.5"><path d="M4 19.5A2.5 2.5 0 016.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 014 19.5v-15A2.5 2.5 0 016.5 2z"/></svg></div>';
+  const metaItems=[
+    b.publisher?`<div class="meta-item"><svg viewBox="0 0 24 24"><path d="M2 3h6a4 4 0 014 4v14a3 3 0 00-3-3H2z"/><path d="M22 3h-6a4 4 0 00-4 4v14a3 3 0 013-3h7z"/></svg><span>${esc(b.publisher)}</span></div>`:'',
+    b.year?`<div class="meta-item"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg><span>${esc(b.year)}</span></div>`:'',
+    b.language?`<div class="meta-item"><svg viewBox="0 0 24 24"><path d="M3 5h12M9 3v2m1.048 9.5A18.022 18.022 0 016.412 9m6.088 9h7M11 21l5-10 5 10"/></svg><span>${esc(b.language)}</span></div>`:'',
+    b.isbn?`<div class="meta-item"><svg viewBox="0 0 24 24"><line x1="4" y1="9" x2="4" y2="20"/><line x1="8" y1="5" x2="8" y2="20"/><line x1="12" y1="9" x2="12" y2="20"/><line x1="16" y1="5" x2="16" y2="20"/><line x1="20" y1="9" x2="20" y2="20"/><line x1="2" y1="20" x2="22" y2="20"/></svg><span>${esc(b.isbn)}</span></div>`:'',
+  ].filter(Boolean).join('');
+  loadWallet();
+  const walletBal = "€" + walletBalance.toFixed(2);
+  const rewardBanner = iT ? '<div class="reward-banner"><div class="reward-icon"><svg viewBox="0 0 24 24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg></div><div style="flex:1"><div class="reward-label">Tu alcanc\xeda de lectura</div><div class="reward-amount">' + walletBal + '</div><div class="reward-hint">Saldo actual · Toca para gestionar</div></div><div onclick="openWallet()" style="margin-left:auto;cursor:pointer;padding:6px 10px;background:var(--gold);color:var(--bg);border-radius:6px;font-size:11px;font-weight:700">GESTIONAR</div></div></div>' : '';
+  return `
+    <div class="detail-hero">
+      <div class="detail-hero-bg">${heroImg?`<img src="${b.cover}">`:'<div style="width:100%;height:100%;background:linear-gradient(135deg,#1a1000,#0a0a0a)"></div>'}</div>
+      <div class="detail-topbar"><div class="back-btn" onclick="closeDetail()"><svg viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"/></svg></div><div class="detail-status-pill" style="background:${SB[b.status]};color:${SC[b.status]}">${SL[b.status]}</div></div>
+      <div class="detail-hero-cover" style="position:relative">
+        <div id="detail-cover-wrap">${coverImg}</div>
+        <div style="position:absolute;bottom:-10px;right:-10px;display:flex;gap:4px">
+          <label title="Cámara" style="width:30px;height:30px;background:var(--gold);border-radius:50%;display:flex;align-items:center;justify-content:center;cursor:pointer;border:2px solid var(--bg)">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--bg)" stroke-width="2"><path d="M23 19a2 2 0 01-2 2H3a2 2 0 01-2-2V8a2 2 0 012-2h4l2-3h6l2 3h4a2 2 0 012 2z"/><circle cx="12" cy="13" r="4"/></svg>
+            <input type="file" accept="image/*" capture="environment" style="display:none" onchange="handleDetailCover(this)">
+          </label>
+          <label title="Galería" style="width:30px;height:30px;background:var(--surface2);border-radius:50%;display:flex;align-items:center;justify-content:center;cursor:pointer;border:2px solid var(--bg)">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--text)" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+            <input type="file" accept="image/*" style="display:none" onchange="handleDetailCover(this)">
+          </label>
+        </div>
+      </div>
+    </div>
+    <div class="detail-content">
+      <div class="detail-title">${esc(b.title).toUpperCase()}</div>
+      <div class="detail-author">${esc(b.author)}</div>
+      <div class="status-tabs">${tabs}</div>
+      ${rewardBanner}      ${iL?`<div class="detail-section"><div class="detail-section-title"><svg viewBox="0 0 24 24"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>Progreso de lectura</div><div class="progress-label"><span>Avance</span><span id="prog-pct">${b.progress||0}%</span></div><div class="progress-track"><div class="progress-fill-full" id="prog-bar" style="width:${b.progress||0}%"></div></div><div class="progress-input-row"><input type="number" id="prog-input" min="0" max="100" value="${b.progress||0}" oninput="updProg(this.value)"><span>% completado</span></div></div>`:''}
+      <div class="detail-section"><div class="detail-section-title"><svg viewBox="0 0 24 24"><polygon points="12,2 15.09,8.26 22,9.27 17,14.14 18.18,21.02 12,17.77 5.82,21.02 7,14.14 2,9.27 8.91,8.26"/></svg>Tu calificaci\xf3n</div><div class="stars-input">${starsE}</div></div>
+      ${iT?`<div class="detail-section"><div class="detail-section-title"><svg viewBox="0 0 24 24"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 102.13-9.36L1 10"/></svg>\xbfLo volver\xedas a leer?</div><div class="reread-btns"><div class="reread-btn${b.reread==='si'?' active':''}" id="rr-si" onclick="setReread('si')">👍 S\xed</div><div class="reread-btn${b.reread==='quizas'?' active':''}" id="rr-quizas" onclick="setReread('quizas')">💭 Qui\xe9n sabe</div><div class="reread-btn${b.reread==='no'?' active':''}" id="rr-no" onclick="setReread('no')">👎 No</div></div></div>`:''}
+      <div class="detail-section"><div class="detail-section-title"><svg viewBox="0 0 24 24"><path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>Notas personales</div><textarea class="notes-input" id="d-notes" placeholder="Escribe tus pensamientos\u2026">${esc(b.notes||'')}</textarea></div>
+      ${b.synopsis?`<div class="detail-section"><div class="detail-section-title"><svg viewBox="0 0 24 24"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/></svg>Sinopsis</div><p class="synopsis-text">${esc(b.synopsis)}</p></div>`:''}
+      ${metaItems?`<div class="detail-section"><div class="detail-section-title"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>Datos del libro</div><div class="meta-grid">${metaItems}</div></div>`:''}
+      ${b.genre?`<div style="margin-bottom:10px"><span class="genre-tag">${esc(b.genre)}</span></div>`:''}
+      <button class="save-btn" onclick="saveDetail()">GUARDAR CAMBIOS</button>
+      <button class="delete-btn" onclick="delBook('${b.id}')">Eliminar del archivo</button>
+    </div>`;
+}
+
+function chStatus(s){
+  const b=books.find(x=>x.id===editId);if(!b)return;
+  const was=b.status==='terminado';
+  b.status=s;
+  if(s==='terminado'&&!was){
+    b.progress=100;b.points=10;
+    saveBooks();openDetail(editId);
+    showRewardModal(b.title);
+  }else{
+    if(s!=='terminado')b.points=0;
+    saveBooks();openDetail(editId);
+  }
+}
+
+function showRewardModal(title){
+  const old=document.getElementById('reward-modal');if(old)old.remove();
+  const m=document.createElement('div');
+  m.id='reward-modal';
+  m.style.cssText='position:fixed;inset:0;background:rgba(0,0,0,0.8);z-index:2000;display:flex;align-items:flex-end;justify-content:center;max-width:430px;left:50%;transform:translateX(-50%)';
+  const safe=title.replace(/'/g,"\\'").replace(/</g,'&lt;');
+  m.innerHTML=`
+    <div style="background:var(--surface);border:1px solid var(--border2);border-radius:20px 20px 0 0;width:100%;padding:24px 20px 40px">
+      <div style="font-family:'Bebas Neue',sans-serif;font-size:22px;letter-spacing:2px;color:var(--text);margin-bottom:6px">¡CASO CERRADO! 🎉</div>
+      <div style="font-size:14px;color:var(--text2);margin-bottom:12px">¿Sumar <strong style="color:var(--gold)">+€10</strong> a tu alcancía?</div>
+      <div style="font-size:13px;font-weight:600;color:var(--text);margin-bottom:6px">${safe}</div>
+      <div style="font-size:11px;color:var(--text3);margin-bottom:20px">Elige "No" si este libro ya lo tenías contabilizado antes.</div>
+      <div style="display:flex;gap:10px">
+        <button onclick="confirmReward('${safe}');document.getElementById('reward-modal').remove()" style="flex:1;padding:14px;background:var(--gold);border:none;border-radius:12px;color:var(--bg);font-size:15px;font-weight:700;cursor:pointer;font-family:'Inter',sans-serif">+ Sí, sumar €10</button>
+        <button onclick="document.getElementById('reward-modal').remove()" style="flex:1;padding:14px;background:var(--surface2);border:1px solid var(--border);border-radius:12px;color:var(--text2);font-size:14px;cursor:pointer;font-family:'Inter',sans-serif">No, ya contaba</button>
+      </div>
+    </div>`;
+  document.body.appendChild(m);
+}
+
+function confirmReward(title){
+  loadWallet();addBookReward(title);showToast('¡+€10 en tu alcancía!');
+}
+function setRating(n){const b=books.find(x=>x.id===editId);if(!b)return;b.rating=n;document.querySelectorAll('.detail-screen .star-input').forEach((s,i)=>s.classList.toggle('filled',i<n));}
+function setReread(v){const b=books.find(x=>x.id===editId);if(!b)return;b.reread=v;['si','quizas','no'].forEach(k=>{const el=document.getElementById('rr-'+k);if(el)el.classList.toggle('active',k===v);});}
+function updProg(v){const val=Math.max(0,Math.min(100,parseInt(v)||0));const bar=document.getElementById('prog-bar');const pct=document.getElementById('prog-pct');if(bar)bar.style.width=val+'%';if(pct)pct.textContent=val+'%';}
+function saveDetail(){
+  const b=books.find(x=>x.id===editId);if(!b){showToast('Error al guardar');return;}
+  const n=document.getElementById('d-notes');if(n)b.notes=n.value;
+  const p=document.getElementById('prog-input');if(p)b.progress=Math.max(0,Math.min(100,parseInt(p.value)||0));
+  saveBooks();showToast('\u2713 Cambios guardados');setTimeout(closeDetail,600);
+}
+function delBook(id){if(!confirm('\xbfEliminar este libro del archivo?'))return;books=books.filter(b=>b.id!==id);saveBooks();closeDetail();showToast('Libro eliminado');}
+
+function openAdd(){
+  addStatus='pendiente';addRating=0;
+  const as=document.getElementById('add-screen');
+  as.innerHTML=`
+    <div class="add-header">
+      <h2>Añadir libro</h2>
+      <div class="icon-btn" onclick="closeAdd()"><svg viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></div>
+    </div>
+    <div class="add-body">
+
+      <!-- SMART SEARCH BAR -->
+      <div class="section-head">Búsqueda inteligente</div>
+      <div class="smart-search-wrap">
+        <div class="smart-search-bar">
+          <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>
+          <input class="smart-search-input" id="smart-q" type="text" placeholder="Escribe el título o autor..." autocomplete="off" oninput="smartSearch(this.value)">
+          <div class="smart-search-clear" id="smart-clear" onclick="clearSmartSearch()" style="display:none">✕</div>
+        </div>
+        <div class="smart-results" id="smart-results"></div>
+      </div>
+
+      <div class="divider"></div>
+
+      <!-- ISBN + BARCODE -->
+      <div class="section-head">Buscar por ISBN</div>
+      <div class="field-group">
+        <div class="isbn-row">
+          <input class="field-input" type="text" id="a-isbn" placeholder="9780123456789" inputmode="numeric" style="flex:1">
+          <button class="isbn-scan-btn" onclick="startBarcodeScanner()" title="Escanear código de barras">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="2" y="6" width="4" height="12" rx="1"/><rect x="8" y="6" width="2" height="12" rx="1"/><rect x="12" y="6" width="3" height="12" rx="1"/><rect x="17" y="6" width="2" height="12" rx="1"/><rect x="21" y="8" width="1" height="8" rx="0.5"/></svg>
+          </button>
+          <button class="isbn-btn" onclick="fetchISBN()">Buscar</button>
+        </div>
+        <div class="isbn-loading" id="isbn-load"><div class="spin"></div><span>Buscando…</span></div>
+      </div>
+
+      <!-- BARCODE SCANNER AREA -->
+      <div id="scanner-area" style="display:none;margin-bottom:12px">
+        <div style="position:relative;border-radius:10px;overflow:hidden;background:#000;aspect-ratio:4/3">
+          <video id="scanner-video" style="width:100%;height:100%;object-fit:cover" playsinline autoplay muted></video>
+          <div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;pointer-events:none">
+            <div style="width:80%;height:2px;background:var(--gold);box-shadow:0 0 8px var(--gold);border-radius:1px"></div>
+          </div>
+          <div style="position:absolute;top:8px;right:8px">
+            <button onclick="stopBarcodeScanner()" style="background:rgba(0,0,0,0.7);border:1px solid var(--border);color:var(--text);border-radius:6px;padding:6px 10px;font-size:12px;cursor:pointer">✕ Cerrar</button>
+          </div>
+        </div>
+        <p style="font-size:11px;color:var(--text3);text-align:center;margin-top:6px">Apunta la cámara al código de barras del libro</p>
+      </div>
+
+      <div class="divider"></div>
+
+      <!-- BOOK DATA -->
+      <div class="section-head">Datos del libro</div>
+
+      <!-- COVER with camera option -->
+      <div style="display:flex;gap:12px;align-items:flex-start;margin-bottom:12px">
+        <div style="flex-shrink:0">
+          <div class="cover-preview-wrap" id="cpw">
+            <svg viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 016.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 014 19.5v-15A2.5 2.5 0 016.5 2z"/></svg>
+          </div>
+          <div style="display:flex;gap:4px;margin-top:6px">
+            <label class="cover-action-btn" title="Tomar foto o elegir de galería">
+              <svg viewBox="0 0 24 24"><path d="M23 19a2 2 0 01-2 2H3a2 2 0 01-2-2V8a2 2 0 012-2h4l2-3h6l2 3h4a2 2 0 012 2z"/><circle cx="12" cy="13" r="4"/></svg>
+              <input type="file" accept="image/*" capture="environment" style="display:none" onchange="handleCoverPhoto(this)">
+            </label>
+            <label class="cover-action-btn" title="Elegir de galería">
+              <svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+              <input type="file" accept="image/*" style="display:none" onchange="handleCoverPhoto(this)">
+            </label>
+          </div>
+        </div>
+        <div style="flex:1">
+          <div class="field-group" style="margin-bottom:8px"><div class="field-label">URL Portada</div><input class="field-input" type="url" id="a-cover" placeholder="https://…" oninput="prevCover(this.value)"></div>
+          <div class="field-group"><div class="field-label">Título *</div><input class="field-input" type="text" id="a-title" placeholder="Título del libro"></div>
+        </div>
+      </div>
+
+      <div class="field-group"><div class="field-label">Autor *</div><input class="field-input" type="text" id="a-author" placeholder="Nombre del autor"></div>
+      <div class="two-col">
+        <div class="field-group"><div class="field-label">Editorial</div><input class="field-input" type="text" id="a-pub" placeholder=""></div>
+        <div class="field-group"><div class="field-label">Año</div><input class="field-input" type="text" id="a-year" placeholder="2024" inputmode="numeric"></div>
+      </div>
+      <div class="two-col">
+        <div class="field-group"><div class="field-label">Idioma</div><select class="field-input" id="a-lang"><option value="ES">Español</option><option value="EN">Inglés</option><option value="FR">Francés</option><option value="DE">Alemán</option><option value="IT">Italiano</option><option value="PT">Portugués</option></select></div>
+        <div class="field-group"><div class="field-label">Género</div><input class="field-input" type="text" id="a-genre" placeholder="Fiction, Poesía…"></div>
+      </div>
+      <div class="field-group"><div class="field-label">Sinopsis</div><textarea class="field-input" id="a-syn" rows="3" placeholder="Descripción…" style="resize:none"></textarea></div>
+      <div class="divider"></div>
+      <div class="section-head">Estado inicial</div>
+      <div class="field-group"><div class="status-select-row">
+        <div class="status-opt s-pendiente active" onclick="selStatus('pendiente',this)">Pendiente</div>
+        <div class="status-opt s-leyendo" onclick="selStatus('leyendo',this)">Leyendo</div>
+        <div class="status-opt s-terminado" onclick="selStatus('terminado',this)">Terminado</div>
+        <div class="status-opt s-wishlist" onclick="selStatus('wishlist',this)">Wishlist</div>
+        <div class="status-opt s-abandonado" onclick="selStatus('abandonado',this)">Abandonado</div>
+      </div></div>
+      <div class="field-group" id="prog-field" style="display:none"><div class="field-label">Progreso (%)</div><input class="field-input" type="number" id="a-prog" min="0" max="100" value="0"></div>
+      <div class="field-group"><div class="field-label">Calificación</div><div class="stars-input" id="a-stars">${[1,2,3,4,5].map(n=>`<svg class="star-input" onclick="setAddR(${n})" viewBox="0 0 24 24"><polygon points="12,2 15.09,8.26 22,9.27 17,14.14 18.18,21.02 12,17.77 5.82,21.02 7,14.14 2,9.27 8.91,8.26"/></svg>`).join('')}</div></div>
+      <div class="field-group"><div class="field-label">Notas</div><textarea class="field-input" id="a-notes" rows="2" placeholder="Tus pensamientos…" style="resize:none"></textarea></div>
+      <button class="save-btn" onclick="submitAdd()" style="margin-top:8px">AÑADIR AL ARCHIVO</button>
+      <div style="height:30px"></div>
+    </div>`;
+  as.classList.add('open');
+}
+function closeAdd(){
+  stopBarcodeScanner();
+  document.getElementById('add-screen').classList.remove('open');
+}
+function closeAdd(){
+  stopBarcodeScanner();
+  document.getElementById('add-screen').classList.remove('open');
+}
+
+// ── SMART BOOK SEARCH (like Google) ────────────────────────────────
+let smartTimer=null;
+async function smartSearch(q){
+  const clear=document.getElementById('smart-clear');
+  const res=document.getElementById('smart-results');
+  if(clear)clear.style.display=q?'block':'none';
+  if(!q||q.length<2){if(res)res.innerHTML='';return;}
+  if(res)res.innerHTML='<div class="smart-loading"><div class="spin"></div><span>Buscando…</span></div>';
+  clearTimeout(smartTimer);
+  smartTimer=setTimeout(async()=>{
+    try{
+      const r=await fetch(`https://openlibrary.org/search.json?q=${encodeURIComponent(q)}&limit=8&fields=key,title,author_name,cover_i,first_publish_year,publisher,subject`);
+      const data=await r.json();
+      if(!res)return;
+      if(!data.docs||!data.docs.length){res.innerHTML='<div class="smart-empty">Sin resultados. Prueba otro término.</div>';return;}
+      res.innerHTML=data.docs.map(d=>{
+        const cid=d.cover_i;
+        const thumb=cid?`<img src="https://covers.openlibrary.org/b/id/${cid}-S.jpg" style="width:36px;height:50px;object-fit:cover;border-radius:4px;flex-shrink:0">`:'<div style="width:36px;height:50px;background:var(--surface3);border-radius:4px;flex-shrink:0;display:flex;align-items:center;justify-content:center"><svg width="14" height="14" viewBox="0 0 24 24" stroke="var(--text3)" fill="none"><path d="M4 19.5A2.5 2.5 0 016.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 014 19.5v-15A2.5 2.5 0 016.5 2z"/></svg></div>';
+        const auth=(d.author_name||[]).slice(0,2).join(', ')||'Autor desconocido';
+        const yr=d.first_publish_year?` · ${d.first_publish_year}`:'';
+        return `<div class="smart-result-item" onclick="fillFromSearch(${JSON.stringify({title:d.title,author:auth,year:d.first_publish_year||'',publisher:(d.publisher||[])[0]||'',coverId:cid||0,subject:(d.subject||[])[0]||''}).replace(/"/g,'&quot;')})">
+          ${thumb}
+          <div style="flex:1;min-width:0">
+            <div style="font-size:13px;font-weight:600;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(d.title)}</div>
+            <div style="font-size:11px;color:var(--text2)">${esc(auth)}${yr}</div>
+          </div>
+        </div>`;
+      }).join('');
+    }catch(e){if(res)res.innerHTML='<div class="smart-empty">Error de conexión</div>';}
+  },400);
+}
+
+function fillFromSearch(d){
+  const set=(id,v)=>{const e=document.getElementById(id);if(e)e.value=v||'';};
+  set('a-title',d.title);
+  set('a-author',d.author);
+  set('a-year',d.year);
+  set('a-pub',d.publisher);
+  set('a-genre',d.subject);
+  if(d.coverId){
+    const url=`https://covers.openlibrary.org/b/id/${d.coverId}-M.jpg`;
+    set('a-cover',url);
+    prevCover(url);
+  }
+  // Clear smart search
+  const sq=document.getElementById('smart-q');if(sq)sq.value=d.title;
+  const sr=document.getElementById('smart-results');if(sr)sr.innerHTML='';
+  const sc=document.getElementById('smart-clear');if(sc)sc.style.display='none';
+  showToast('✓ Datos completados');
+  // Scroll to title to confirm
+  setTimeout(()=>{const t=document.getElementById('a-title');if(t)t.scrollIntoView({behavior:'smooth',block:'center'});},200);
+}
+
+function clearSmartSearch(){
+  const sq=document.getElementById('smart-q');if(sq)sq.value='';
+  const sr=document.getElementById('smart-results');if(sr)sr.innerHTML='';
+  const sc=document.getElementById('smart-clear');if(sc)sc.style.display='none';
+}
+
+// ── BARCODE SCANNER ────────────────────────────────────────────────
+let scannerStream=null,scannerInterval=null;
+
+async function startBarcodeScanner(){
+  const area=document.getElementById('scanner-area');
+  if(!area)return;
+  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){
+    showToast('Cámara no disponible en este navegador');return;
+  }
+  try{
+    area.style.display='block';
+    area.scrollIntoView({behavior:'smooth',block:'center'});
+    const video=document.getElementById('scanner-video');
+    scannerStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment',width:{ideal:1280}}});
+    video.srcObject=scannerStream;
+    // Use BarcodeDetector if available (Android Chrome, Safari 17+)
+    if('BarcodeDetector' in window){
+      const detector=new BarcodeDetector({formats:['ean_13','ean_8','isbn']});
+      scannerInterval=setInterval(async()=>{
+        try{
+          const barcodes=await detector.detect(video);
+          if(barcodes.length){
+            const code=barcodes[0].rawValue;
+            stopBarcodeScanner();
+            const el=document.getElementById('a-isbn');
+            if(el){el.value=code;fetchISBN();}
+          }
+        }catch(e){}
+      },500);
+    }else{
+      showToast('Escáner activo — introduce el ISBN que leas en pantalla');
+    }
+  }catch(e){
+    showToast('No se pudo acceder a la cámara. Permite el permiso.');
+    stopBarcodeScanner();
+  }
+}
+
+function stopBarcodeScanner(){
+  if(scannerStream){scannerStream.getTracks().forEach(t=>t.stop());scannerStream=null;}
+  if(scannerInterval){clearInterval(scannerInterval);scannerInterval=null;}
+  const area=document.getElementById('scanner-area');
+  if(area)area.style.display='none';
+}
+
+// ── COVER FROM CAMERA / GALLERY ─────────────────────────────────────
+function handleCoverPhoto(input){
+  const file=input.files[0];
+  if(!file)return;
+  const reader=new FileReader();
+  reader.onload=e=>{
+    const dataUrl=e.target.result;
+    const w=document.getElementById('cpw');
+    if(w)w.innerHTML=`<img src="${dataUrl}" style="width:70px;height:98px;object-fit:cover">`;
+    const covEl=document.getElementById('a-cover');
+    if(covEl)covEl.value=dataUrl;
+    showToast('✓ Portada cargada');
+  };
+  reader.readAsDataURL(file);
+}
+
+function handleDetailCover(input){
+  const file=input.files[0];
+  if(!file)return;
+  const reader=new FileReader();
+  reader.onload=e=>{
+    const dataUrl=e.target.result;
+    const b=books.find(x=>x.id===editId);
+    if(!b)return;
+    b.cover=dataUrl;
+    saveBooks();
+    // Update visible cover in detail
+    const wrap=document.getElementById('detail-cover-wrap');
+    if(wrap)wrap.innerHTML=`<img src="${dataUrl}" style="width:80px;height:112px;object-fit:cover;border-radius:6px">`;
+    // Update hero bg
+    const heroBg=document.querySelector('.detail-hero-bg');
+    if(heroBg)heroBg.innerHTML=`<img src="${dataUrl}" style="width:100%;height:100%;object-fit:cover;filter:brightness(0.4) blur(8px);transform:scale(1.1)">`;
+    showToast('✓ Portada actualizada');
+  };
+  reader.readAsDataURL(file);
+}
+function prevCover(url){const w=document.getElementById('cpw');if(!w)return;w.innerHTML=url?`<img src="${url}" style="width:70px;height:98px;object-fit:cover" onerror="this.parentNode.innerHTML='<svg viewBox=\\'0 0 24 24\\'><path d=\\'M4 19.5A2.5 2.5 0 016.5 17H20\\'/><path d=\\'M6.5 2H20v20H6.5A2.5 2.5 0 014 19.5v-15A2.5 2.5 0 016.5 2z\\'/></svg>'">`:'<svg viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 016.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 014 19.5v-15A2.5 2.5 0 016.5 2z"/></svg>';}
+function selStatus(s,el){addStatus=s;document.querySelectorAll('.status-opt').forEach(o=>o.classList.remove('active'));el.classList.add('active');const pf=document.getElementById('prog-field');if(pf)pf.style.display=s==='leyendo'?'block':'none';}
+function setAddR(n){addRating=n;document.querySelectorAll('#a-stars .star-input').forEach((s,i)=>s.classList.toggle('filled',i<n));}
+
+async function fetchISBN(){
+  const isbn=(document.getElementById('a-isbn').value||'').replace(/[^0-9X]/gi,'');
+  if(!isbn||isbn.length<10){showToast('ISBN inv\xe1lido');return;}
+  const ld=document.getElementById('isbn-load');if(ld)ld.classList.add('show');
+  try{
+    const res=await fetch(`https://openlibrary.org/api/books?bibkeys=ISBN:${isbn}&format=json&jscmd=data`);
+    const data=await res.json();const key=`ISBN:${isbn}`;
+    if(data[key]){
+      const bk=data[key];
+      const set=(id,v)=>{const e=document.getElementById(id);if(e)e.value=v;};
+      set('a-title',bk.title||'');
+      set('a-author',(bk.authors||[]).map(a=>a.name).join(', '));
+      set('a-pub',(bk.publishers||[{name:''}])[0].name||'');
+      set('a-year',(bk.publish_date||'').slice(-4));
+      if(bk.cover){const cu=bk.cover.medium||bk.cover.small||'';set('a-cover',cu);prevCover(cu);}
+      const syn=bk.excerpts?bk.excerpts[0].text:typeof bk.notes==='string'?bk.notes:'';set('a-syn',syn);
+      showToast('\u2713 Libro encontrado');
+    }else showToast('No encontrado. Rellena manualmente.');
+  }catch(e){showToast('Error de conexi\xf3n');}
+  const ld2=document.getElementById('isbn-load');if(ld2)ld2.classList.remove('show');
+}
+
+function submitAdd(){
+  const title=(document.getElementById('a-title').value||'').trim();
+  const author=(document.getElementById('a-author').value||'').trim();
+  if(!title){showToast('El t\xedtulo es obligatorio');return;}
+  const pg=document.getElementById('a-prog');
+  const nb={id:genId(),title,author,status:addStatus,rating:addRating,
+    cover:document.getElementById('a-cover').value||'',
+    publisher:document.getElementById('a-pub').value||'',
+    year:document.getElementById('a-year').value||'',
+    language:document.getElementById('a-lang').value||'ES',
+    genre:document.getElementById('a-genre').value||'',
+    synopsis:document.getElementById('a-syn').value||'',
+    notes:document.getElementById('a-notes').value||'',
+    progress:addStatus==='leyendo'?parseInt(pg&&pg.value||0):addStatus==='terminado'?100:0,
+    reread:null,points:addStatus==='terminado'?10:0,
+    isbn:document.getElementById('a-isbn').value||''};
+  books.unshift(nb);saveBooks();
+  const _t=document.getElementById('a-title').value||title;
+  closeAdd();showToast('\u2713 A\xf1adido al archivo');
+  if(addStatus==='terminado'){setTimeout(()=>showRewardModal(_t),300);}
+  renderHome();renderLibrary();renderWishlist();addRating=0;
+}
+
+function thumb(b){
+  if(b.cover)return `<div class="book-thumb"><img src="${b.cover}" onerror="this.parentNode.innerHTML='<svg viewBox=\\'0 0 24 24\\'><path d=\\'M4 19.5A2.5 2.5 0 016.5 17H20\\'/><path d=\\'M6.5 2H20v20H6.5A2.5 2.5 0 014 19.5v-15A2.5 2.5 0 016.5 2z\\'/></svg>'"></div>`;
+  return `<div class="book-thumb"><svg viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 016.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 014 19.5v-15A2.5 2.5 0 016.5 2z"/></svg></div>`;
+}
+function badge(b){
+  const map={terminado:`<div class="badge badge-done"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>Terminado</div>`,leyendo:`<div class="badge badge-reading"><svg viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 016.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 014 19.5v-15A2.5 2.5 0 016.5 2z"/></svg>Leyendo</div>`,pendiente:`<div class="badge badge-pending"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>Pendiente</div>`,wishlist:`<div class="badge badge-wish"><svg viewBox="0 0 24 24"><path d="M20.84 4.61a5.5 5.5 0 00-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 00-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 000-7.78z"/></svg>Wishlist</div>`,abandonado:`<div class="badge badge-abandon"><svg viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>Abandonado</div>`};
+  return map[b.status]||'';
+}
+function stars(n){return `<div class="stars-mini">${[1,2,3,4,5].map(i=>`<svg class="star-mini${i>n?' empty':''}" viewBox="0 0 24 24"><polygon points="12,2 15.09,8.26 22,9.27 17,14.14 18.18,21.02 12,17.77 5.82,21.02 7,14.14 2,9.27 8.91,8.26"/></svg>`).join('')}</div><span style="font-size:11px;color:var(--text2);margin-left:2px">${n}</span>`;}
+function esc(s){if(!s)return '';return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
+function showToast(msg){const t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2200);}
+
+loadBooks();
+loadWallet();
+renderHome();
+</script>
+</body>
+</html>
